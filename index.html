@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>児童モニタリング管理表</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="児童管理">
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useMemo, useEffect } = React;
+const MONTHS = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const emptyForm = { name: "", staff: "", monitoringMonths: [], renewalMonths: [] };
+
+function MonthBadge({ month, color }) {
+  const colors = { blue: "background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe", green: "background:#d1fae5;color:#065f46;border:1px solid #a7f3d0" };
+  return <span style={{display:"inline-block",fontSize:"11px",fontWeight:600,padding:"2px 8px",borderRadius:"9999px",marginRight:"4px",marginBottom:"4px",...Object.fromEntries(colors[color].split(";").map(s=>s.split(":")))}}>{month}</span>;
+}
+
+function MonthCheckGroup({ label, selected, onChange }) {
+  const isBlue = label.includes("モニタリング");
+  const toggle = (m) => {
+    if (selected.includes(m)) onChange(selected.filter(x => x !== m));
+    else onChange([...selected, m].sort((a, b) => MONTHS.indexOf(a) - MONTHS.indexOf(b)));
+  };
+  return (
+    <div>
+      <p style={{fontSize:"12px",fontWeight:600,color:"#6b7280",marginBottom:"6px"}}>{label}</p>
+      <div style={{display:"flex",flexWrap:"wrap",gap:"6px"}}>
+        {MONTHS.map(m => (
+          <button key={m} onClick={() => toggle(m)} style={{fontSize:"12px",padding:"4px 10px",borderRadius:"9999px",border:"1px solid",cursor:"pointer",background:selected.includes(m)?(isBlue?"#2563eb":"#059669"):"white",color:selected.includes(m)?"white":"#4b5563",borderColor:selected.includes(m)?(isBlue?"#2563eb":"#059669"):"#d1d5db"}}>{m}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function App() {
+  const [children, setChildren] = useState(() => { try { const s = localStorage.getItem("child-monitoring-data"); return s ? JSON.parse(s) : []; } catch { return []; } });
+  const [form, setForm] = useState(emptyForm);
+  const [editId, setEditId] = useState(null);
+  const [showModal, setShowModal] = useState(false);
+  const [search, setSearch] = useState("");
+  const [filterMonth, setFilterMonth] = useState("");
+  const [filterType, setFilterType] = useState("all");
+  const currentMonth = MONTHS[new Date().getMonth()];
+  useEffect(() => { try { localStorage.setItem("child-monitoring-data", JSON.stringify(children)); } catch {} }, [children]);
+  const filtered = useMemo(() => children.filter(c => { const ms = c.name.includes(search)||c.staff.includes(search); const mm = filterMonth===""||((filterType==="all"&&(c.monitoringMonths.includes(filterMonth)||c.renewalMonths.includes(filterMonth)))||(filterType==="monitoring"&&c.monitoringMonths.includes(filterMonth))||(filterType==="renewal"&&c.renewalMonths.includes(filterMonth))); return ms&&mm; }), [children,search,filterMonth,filterType]);
+  const openAdd = () => { setForm(emptyForm); setEditId(null); setShowModal(true); };
+  const openEdit = (c) => { setForm({name:c.name,staff:c.staff,monitoringMonths:[...c.monitoringMonths],renewalMonths:[...c.renewalMonths]}); setEditId(c.id); setShowModal(true); };
+  const handleSave = () => { if(!form.name.trim())return; if(editId!==null){setChildren(p=>p.map(c=>c.id===editId?{...c,...form}:c));}else{setChildren(p=>[...p,{id:Date.now(),...form}]);} setShowModal(false); };
+  const handleDelete = (id) => { if(confirm("削除しますか？"))setChildren(p=>p.filter(c=>c.id!==id)); };
+  const thisM = children.filter(c=>c.monitoringMonths.includes(currentMonth));
+  const thisR = children.filter(c=>c.renewalMonths.includes(currentMonth));
+  return (
+    <div style={{minHeight:"100vh",background:"#f9fafb",fontFamily:"'Hiragino Sans','Noto Sans JP',sans-serif"}}>
+      <div style={{background:"white",borderBottom:"1px solid #e5e7eb",padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+        <div><p style={{fontWeight:"bold",fontSize:"16px",color:"#1f2937",margin:0}}>児童モニタリング・更新月管理</p><p style={{fontSize:"11px",color:"#9ca3af",margin:0}}>相談員担当児童</p></div>
+        <button onClick={openAdd} style={{background:"#4f46e5",color:"white",border:"none",borderRadius:"8px",padding:"8px 14px",fontSize:"13px",fontWeight:600,cursor:"pointer"}}>＋ 追加</button>
+      </div>
+      <div style={{padding:"16px",maxWidth:"600px",margin:"0 auto"}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"12px",marginBottom:"16px"}}>
+          <div style={{background:"#eff6ff",border:"1px solid #bfdbfe",borderRadius:"12px",padding:"12px"}}>
+            <p style={{fontSize:"11px",fontWeight:600,color:"#3b82f6",margin:"0 0 4px"}}>今月（{currentMonth}）モニタリング</p>
+            <p style={{fontSize:"24px",fontWeight:"bold",color:"#1e40af",margin:"0 0 6px"}}>{thisM.length}<span style={{fontSize:"12px",fontWeight:"normal"}}> 件</span></p>
+            <div style={{display:"flex",flexWrap:"wrap",gap:"4px"}}>{thisM.map(c=><span key={c.id} style={{fontSize:"11px",background:"#dbeafe",color:"#1e40af",padding:"2px 8px",borderRadius:"9999px"}}>{c.name}</span>)}{thisM.length===0&&<span style={{fontSize:"11px",color:"#93c5fd"}}>なし</span>}</div>
+          </div>
+          <div style={{background:"#ecfdf5",border:"1px solid #a7f3d0",borderRadius:"12px",padding:"12px"}}>
+            <p style={{fontSize:"11px",fontWeight:600,color:"#10b981",margin:"0 0 4px"}}>今月（{currentMonth}）更新</p>
+            <p style={{fontSize:"24px",fontWeight:"bold",color:"#065f46",margin:"0 0 6px"}}>{thisR.length}<span style={{fontSize:"12px",fontWeight:"normal"}}> 件</span></p>
+            <div style={{display:"flex",flexWrap:"wrap",gap:"4px"}}>{thisR.map(c=><span key={c.id} style={{fontSize:"11px",background:"#d1fae5",color:"#065f46",padding:"2px 8px",borderRadius:"9999px"}}>{c.name}</span>)}{thisR.length===0&&<span style={{fontSize:"11px",color:"#6ee7b7"}}>なし</span>}</div>
+          </div>
+        </div>
+        <div style={{background:"white",border:"1px solid #e5e7eb",borderRadius:"12px",padding:"12px",marginBottom:"16px",display:"flex",flexWrap:"wrap",gap:"10px",alignItems:"flex-end"}}>
+          <div><p style={{fontSize:"11px",color:"#6b7280",margin:"0 0 4px"}}>検索</p><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="氏名・担当者..." style={{border:"1px solid #d1d5db",borderRadius:"8px",padding:"6px 10px",fontSize:"13px",width:"140px"}}/></div>
+          <div><p style={{fontSize:"11px",color:"#6b7280",margin:"0 0 4px"}}>月で絞り込み</p><select value={filterMonth} onChange={e=>setFilterMonth(e.target.value)} style={{border:"1px solid #d1d5db",borderRadius:"8px",padding:"6px 10px",fontSize:"13px"}}><option value="">すべて</option>{MONTHS.map(m=><option key={m} value={m}>{m}</option>)}</select></div>
+          {filterMonth&&<div style={{display:"flex",gap:"6px"}}>{[["all","両方"],["monitoring","モニタリング"],["renewal","更新"]].map(([v,l])=><button key={v} onClick={()=>setFilterType(v)} style={{fontSize:"12px",padding:"6px 10px",borderRadius:"8px",border:"1px solid",cursor:"pointer",background:filterType===v?"#4f46e5":"white",color:filterType===v?"white":"#4b5563",borderColor:filterType===v?"#4f46e5":"#d1d5db"}}>{l}</button>)}</div>}
+          <span style={{fontSize:"11px",color:"#9ca3af",marginLeft:"auto"}}>{filtered.length}/{children.length}件</span>
+        </div>
+        <div style={{background:"white",border:"1px solid #e5e7eb",borderRadius:"12px",overflow:"hidden"}}>
+          {filtered.length===0?<div style={{textAlign:"center",padding:"48px",color:"#9ca3af",fontSize:"13px"}}>{children.length===0?"「＋ 追加」から登録してください":"該当する児童が見つかりません"}</div>:
+          filtered.map((c,i)=>{const isMT=c.monitoringMonths.includes(currentMonth);const isRT=c.renewalMonths.includes(currentMonth);return(
+            <div key={c.id} style={{padding:"12px 16px",borderBottom:"1px solid #f3f4f6",background:(isMT||isRT)?"#fefce8":"white"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+                <div style={{flex:1}}>
+                  <div style={{display:"flex",alignItems:"center",gap:"6px",marginBottom:"4px"}}>
+                    <span style={{fontSize:"13px",fontWeight:600,color:"#1f2937"}}>{c.name}</span>
+                    {(isMT||isRT)&&<span style={{fontSize:"10px",background:"#fde68a",color:"#92400e",padding:"1px 6px",borderRadius:"9999px"}}>今月</span>}
+                  </div>
+                  <p style={{fontSize:"12px",color:"#6b7280",margin:"0 0 6px"}}>{c.staff||"担当者未設定"}</p>
+                  <div style={{marginBottom:"2px"}}><span style={{fontSize:"11px",color:"#3b82f6",fontWeight:600}}>モニタリング：</span>{c.monitoringMonths.length>0?c.monitoringMonths.map(m=><MonthBadge key={m} month={m} color="blue"/>):<span style={{fontSize:"11px",color:"#d1d5db"}}>なし</span>}</div>
+                  <div><span style={{fontSize:"11px",color:"#10b981",fontWeight:600}}>更新：</span>{c.renewalMonths.length>0?c.renewalMonths.map(m=><MonthBadge key={m} month={m} color="green"/>):<span style={{fontSize:"11px",color:"#d1d5db"}}>なし</span>}</div>
+                </div>
+                <div style={{display:"flex",gap:"10px",marginLeft:"8px"}}>
+                  <button onClick={()=>openEdit(c)} style={{fontSize:"12px",color:"#4f46e5",background:"none",border:"none",cursor:"pointer"}}>編集</button>
+                  <button onClick={()=>handleDelete(c.id)} style={{fontSize:"12px",color:"#ef4444",background:"none",border:"none",cursor:"pointer"}}>削除</button>
+                </div>
+              </div>
+            </div>
+          );})}
+        </div>
+      </div>
+      {showModal&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.4)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:50,padding:"16px"}}>
+          <div style={{background:"white",borderRadius:"16px",padding:"20px",width:"100%",maxWidth:"400px",maxHeight:"90vh",overflowY:"auto"}}>
+            <h2 style={{fontSize:"15px",fontWeight:"bold",color:"#1f2937",marginBottom:"16px"}}>{editId?"児童情報を編集":"児童を追加"}</h2>
+            <div style={{marginBottom:"12px"}}><label style={{fontSize:"12px",fontWeight:600,color:"#6b7280",display:"block",marginBottom:"4px"}}>児童名 *</label><input value={form.name} onChange={e=>setForm(f=>({...f,name:e.target.value}))} placeholder="例：山田 太郎" style={{width:"100%",border:"1px solid #d1d5db",borderRadius:"8px",padding:"8px 12px",fontSize:"14px",boxSizing:"border-box"}}/></div>
+            <div style={{marginBottom:"12px"}}><label style={{fontSize:"12px",fontWeight:600,color:"#6b7280",display:"block",marginBottom:"4px"}}>担当者名</label><input value={form.staff} onChange={e=>setForm(f=>({...f,staff:e.target.value}))} placeholder="例：佐藤 花子" style={{width:"100%",border:"1px solid #d1d5db",borderRadius:"8px",padding:"8px 12px",fontSize:"14px",boxSizing:"border-box"}}/></div>
+            <div style={{marginBottom:"12px"}}><MonthCheckGroup label="モニタリング月" selected={form.monitoringMonths} onChange={v=>setForm(f=>({...f,monitoringMonths:v}))}/></div>
+            <div style={{marginBottom:"16px"}}><MonthCheckGroup label="更新月" selected={form.renewalMonths} onChange={v=>setForm(f=>({...f,renewalMonths:v}))}/></div>
+            <div style={{display:"flex",gap:"10px"}}>
+              <button onClick={()=>setShowModal(false)} style={{flex:1,border:"1px solid #d1d5db",background:"white",color:"#6b7280",borderRadius:"8px",padding:"10px",fontSize:"14px",cursor:"pointer"}}>キャンセル</button>
+              <button onClick={handleSave} disabled={!form.name.trim()} style={{flex:1,background:form.name.trim()?"#4f46e5":"#e5e7eb",color:form.name.trim()?"white":"#9ca3af",border:"none",borderRadius:"8px",padding:"10px",fontSize:"14px",fontWeight:600,cursor:"pointer"}}>保存</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
