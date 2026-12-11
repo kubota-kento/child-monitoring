@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ライフポース">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="lifepose-icon.png">
+<link rel="icon" href="lifepose-icon.png">
+<title>ライフポース 業務管理</title>
+<meta name="claude:search" content="相談支援専門員向けの児童管理アプリ。利用者一覧、生年月日からの年齢・学年の自動計算、児童ごとの支援経過記録、更新・モニタリングの年間管理表、バックアップを備える。白と青のシンプルなスマホ向け業務画面。データは端末内にのみ保存される。">
+<style>
+:root{
+  --blue:#2563eb;--blue-d:#1d4ed8;--blue-l:#eff6ff;--ink:#1f2937;--sub:#6b7280;--line:#e5e7eb;--bg:#f7f8fa;
+  --red:#fee2e2;--red-t:#b91c1c;--yellow:#fef3c7;--yellow-t:#92400e;--pink:#fce7f3;--pink-t:#9d174d;--sky:#dbeafe;--sky-t:#1e40af;--green-t:#047857;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px}
+header.top h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.top .back{border:0;background:none;color:var(--blue);font-size:16px;padding:4px 8px 4px 0}
+main{padding:12px 12px calc(90px + env(safe-area-inset-bottom));max-width:900px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 0 6px;font-size:11px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button .ic{font-size:20px;line-height:1}
+nav.tabs button.on{color:var(--blue);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-weight:400}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;width:100%}
+.stat .n{font-size:26px;font-weight:700;color:var(--blue)}
+.stat .l{font-size:12px;color:var(--sub)}
+.stat.warn .n{color:var(--red-t)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:600;min-height:44px}
+.btn.sec{background:#fff;color:var(--blue)}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink);font-weight:500}
+.btn.danger{background:#fff;color:var(--red-t);border-color:#fca5a5}
+.btn.sm{min-height:34px;padding:6px 10px;font-size:13px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--sub);font-size:13px}
+.small{font-size:12px}
+input[type=text],input[type=date],input[type=time],input[type=tel],input[type=search],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid #d1d5db;border-radius:10px;padding:10px 12px;background:#fff;font-size:16px;min-height:44px}
+textarea{min-height:88px;resize:vertical}
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.search{position:sticky;top:calc(env(safe-area-inset-top) + 52px);z-index:10;background:var(--bg);padding:4px 0 8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid #d1d5db;background:#fff;border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.list{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.item{display:block;width:100%;text-align:left;border:0;background:#fff;border-bottom:1px solid var(--line);padding:12px 14px}
+.item:last-child{border-bottom:0}
+.item .nm{font-weight:700;font-size:16px}
+.item .meta{font-size:12px;color:var(--sub);margin-top:2px}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;background:#f3f4f6;color:#374151;margin:2px 4px 0 0;white-space:nowrap}
+.tag.b{background:var(--blue-l);color:var(--blue-d)}
+.tag.end{background:#e5e7eb;color:#4b5563}
+.st-over{background:var(--red);color:var(--red-t)}
+.st-cur{background:var(--yellow);color:var(--yellow-t)}
+.st-next{background:var(--pink);color:var(--pink-t)}
+.st-fut{background:var(--sky);color:var(--sky-t)}
+.st-done{background:#fff;color:var(--green-t)}
+.st-past{background:#f3f4f6;color:#6b7280}
+.nm.st-over,.nm.st-cur,.nm.st-next{display:inline-block;padding:0 6px;border-radius:6px}
+.bar-row{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.bar-lbl{word-break:break-all;line-height:1.3}
+.bar-track{height:14px;background:#f3f4f6;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue);border-radius:4px}
+.bar-num{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:7.5em 1fr;gap:6px 10px;font-size:14px}
+.kv dt{color:var(--sub)}
+.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.sec-title{font-size:13px;color:var(--sub);margin:16px 4px 6px;font-weight:600}
+.rec{border-top:1px solid var(--line);padding:12px 0}
+.rec:first-child{border-top:0;padding-top:0}
+.rec .hd{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.rec .dt{font-weight:700}
+.rec .body{white-space:pre-wrap;font-size:14px;margin-top:6px;word-break:break-word}
+.rec .lbl{font-size:12px;color:var(--sub);margin-top:6px}
+.tbl-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;max-height:70vh}
+table.yr{border-collapse:separate;border-spacing:0;font-size:12px;min-width:100%}
+table.yr th,table.yr td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
+table.yr thead th{position:sticky;top:0;background:#f9fafb;z-index:2;padding:6px 4px}
+table.yr th.nm,table.yr td.nm{position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:6px 8px;min-width:7.5em;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+table.yr thead th.nm{z-index:3;background:#f9fafb}
+table.yr th.cur{background:var(--blue-l);color:var(--blue-d)}
+.cell{display:block;width:100%;min-width:34px;height:38px;border:0;background:none;font-size:12px;font-weight:700}
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;margin:8px 0}
+.legend span{padding:2px 8px;border-radius:6px}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:700px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .sh-hd{display:flex;align-items:center;gap:8px;position:sticky;top:-14px;background:#fff;padding:6px 0 10px;z-index:2;border-bottom:1px solid var(--line);margin-bottom:12px}
+.sheet .sh-hd h3{margin:0;font-size:16px;flex:1}
+@media(min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
+.banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.banner b{display:block;margin-bottom:4px}
+.okmsg{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px}
+.errmsg{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:14px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;max-width:90vw}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.months button{min-height:44px;border:1px solid #d1d5db;border-radius:8px;background:#fff;font-size:13px;padding:2px}
+.months button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.months button .t{display:block;font-size:11px;font-weight:700}
+.lock{position:fixed;inset:0;background:#fff;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px}
+.lock input{max-width:240px;text-align:center;font-size:24px;letter-spacing:8px}
+.svc-box{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:#fafafa}
+.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:15;border-radius:999px;box-shadow:0 4px 14px rgba(37,99,235,.35)}
+details.more>summary{color:var(--blue);font-size:14px;padding:6px 0;cursor:pointer}
+.prev-tbl{font-size:12px;border-collapse:collapse;width:100%}
+.prev-tbl th,.prev-tbl td{border:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+#print{display:none}
+@media print{
+  body{background:#fff}
+  #app,nav.tabs,header.top,.toast,.sheet-bg{display:none!important}
+  #print{display:block;font-size:11pt;color:#000}
+  #print h1{font-size:15pt;margin:0 0 4pt}
+  #print .pr{border-top:1px solid #999;padding:6pt 0;page-break-inside:avoid}
+  #print .pl{font-weight:bold;font-size:9.5pt;margin-top:3pt}
+  #print .pb{white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<script>
+'use strict';
+/* =========================================================
+   ライフポース 業務管理アプリ（第1段階）
+   データはこの端末（ブラウザのIndexedDB）にのみ保存。外部送信なし。
+   ========================================================= */
+const APP_VER = '1.0.0';
+const DB_NAME = 'lifepose-db';
+const KEY_MAIN = 'main';
+const LS_MIRROR = 'lifepose-mirror';
+
+const RECORD_CATS = ['電話','LINE','メール','保護者面談','自宅訪問','学校訪問','幼稚園・保育園訪問','事業所訪問','関係者会議','モニタリング','サービス調整','医療機関との連携','行政との連携','その他'];
+const STATUSES = ['未対応','日程調整中','会議日程確定','モニタリング実施済み','書類作成中','書類作成済み','提出済み','請求済み','完了'];
+const EARLY = ['未対応','日程調整中','会議日程確定'];
+const SVC_TYPES = ['児童発達支援','放課後等デイサービス','保育所等訪問支援','その他'];
+const SVC_SHORT = {'児童発達支援':'児発','放課後等デイサービス':'放デイ','保育所等訪問支援':'保訪','その他':'他'};
+const SAME_CORP = ['発達支援教室ライフ','ライフぷらす','ライフピース','ライフサニー','ライフキッド','ライフワーカーズ'];
+const GRADES = ['未就園','年少','年中','年長','小学1年生','小学2年生','小学3年生','小学4年生','小学5年生','小学6年生','中学1年生','中学2年生','中学3年生','高校1年生','高校2年生','高校3年生','高校卒業以降'];
+
+/* ---------- 小道具 ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const pad = n => String(n).padStart(2, '0');
+const clone = o => JSON.parse(JSON.stringify(o));
+function nowDate(){ return new Date(); }
+function ymd(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function hm(d){ return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function todayStr(){ return ymd(nowDate()); }
+function jpDate(s){ if(!s) return ''; const p = s.split('-'); if(p.length<3) return s; return `${+p[0]}年${+p[1]}月${+p[2]}日`; }
+function shortDate(s){ if(!s) return ''; const p = s.split('-'); return `${+p[0]}/${+p[1]}/${+p[2]}`; }
+function ymKey(y, m){ return y + '-' + pad(m); }
+
+/* 日付文字列の解釈（Excel取込用）: 2019-05-01 / 2019/5/1 / 2019.5.1 / R1.5.1 / H30/5/1 / 平成30年5月1日 / Excelシリアル値 */
+function parseDateLoose(v){
+  if(v === null || v === undefined || v === '') return '';
+  if(v instanceof Date && !isNaN(v)) return ymd(v);
+  if(typeof v === 'number' && v > 1000 && v < 80000){
+    const d = new Date(Math.round((v - 25569) * 86400000));
+    return d.getUTCFullYear() + '-' + pad(d.getUTCMonth()+1) + '-' + pad(d.getUTCDate());
+  }
+  let s = String(v).trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const era = {'R':2018,'令和':2018,'H':1988,'平成':1988,'S':1925,'昭和':1925};
+  let m = s.match(/^(令和|平成|昭和|R|H|S)\s*(\d{1,2}|元)[年.\/\-](\d{1,2})[月.\/\-](\d{1,2})日?$/i);
+  if(m){ const y = era[m[1].toUpperCase()] ?? era[m[1]]; const n = m[2]==='元'?1:+m[2]; return validYMD(y+n, +m[3], +m[4]); }
+  m = s.match(/^(\d{4})[年.\/\-](\d{1,2})[月.\/\-](\d{1,2})日?/);
+  if(m) return validYMD(+m[1], +m[2], +m[3]);
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if(m) return validYMD(+m[1], +m[2], +m[3]);
+  return null; // 解釈できない
+}
+function validYMD(y, mo, d){
+  const dt = new Date(y, mo-1, d);
+  if(dt.getFullYear()!==y || dt.getMonth()!==mo-1 || dt.getDate()!==d) return null;
+  return y + '-' + pad(mo) + '-' + pad(d);
+}
+/* 「6月・12月」「6,12」「6/12」などから月の配列を取り出す */
+function parseMonths(v){
+  if(v === null || v === undefined || v === '') return [];
+  if(typeof v === 'number') return (v>=1 && v<=12) ? [v] : null;
+  const s = String(v).replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  const nums = (s.match(/\d{1,2}/g) || []).map(Number);
+  if(!nums.length) return null;
+  if(nums.some(n => n<1 || n>12)) return null;
+  return [...new Set(nums)].sort((a,b)=>a-b);
+}
+
+/* ---------- 年齢・学年 ---------- */
+function calcAge(birth, base){
+  if(!birth) return null;
+  const [by, bm, bd] = birth.split('-').map(Number);
+  const ny = base.getFullYear(), nm = base.getMonth()+1, nd = base.getDate();
+  let years = ny - by;
+  if(nm < bm || (nm === bm && nd < bd)) years--;
+  let months = (ny - by) * 12 + (nm - bm);
+  if(nd < bd) months--;
+  if(months < 0) return null;
+  return { years, months: months - years*12, totalMonths: months };
+}
+function ageText(birth, base = nowDate()){
+  const a = calcAge(birth, base);
+  if(!a) return '';
+  if(a.years < 7) return `${a.years}歳${a.months}か月`;
+  return `${a.years}歳`;
+}
+/* 日本の学年：4月2日〜翌4月1日生まれが同学年。年度は4月切替。 */
+function calcGrade(birth, base = nowDate()){
+  if(!birth) return '';
+  const [by, bm, bd] = birth.split('-').map(Number);
+  const fy = (base.getMonth()+1) >= 4 ? base.getFullYear() : base.getFullYear() - 1;
+  const cohort = (bm > 4 || (bm === 4 && bd >= 2)) ? by : by - 1;
+  const g = fy - cohort - 6; // 1=小1, 0=年長, -1=年中, -2=年少
+  if(g <= -3) return '未就園';
+  if(g === -2) return '年少';
+  if(g === -1) return '年中';
+  if(g === 0) return '年長';
+  if(g <= 6) return `小学${g}年生`;
+  if(g <= 9) return `中学${g-6}年生`;
+  if(g <= 12) return `高校${g-9}年生`;
+  return '高校卒業以降';
+}
+function gradeOf(c){ return c.gradeOverride || calcGrade(c.birth) || ''; }
+function shortGrade(g){ return g.replace('小学','小').replace('中学','中').replace('高校','高').replace('年生',''); }
+
+/* ---------- 保存（IndexedDB） ---------- */
+let idb = null;
+function openIDB(){
+  return new Promise((res) => {
+    if(!('indexedDB' in window)) return res(null);
+    const rq = indexedDB.open(DB_NAME, 1);
+    rq.onupgradeneeded = () => { const d = rq.result; if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv'); if(!d.objectStoreNames.contains('snap')) d.createObjectStore('snap'); };
+    rq.onsuccess = () => res(rq.result);
+    rq.onerror = () => res(null);
+  });
+}
+function idbGet(store, key){
+  return new Promise(res => { if(!idb) return res(undefined); const t = idb.transaction(store,'readonly').objectStore(store).get(key); t.onsuccess = () => res(t.result); t.onerror = () => res(undefined); });
+}
+function idbPut(store, key, val){
+  return new Promise((res, rej) => { if(!idb) return res(false); const tx = idb.transaction(store,'readwrite'); tx.objectStore(store).put(val, key); tx.oncomplete = () => res(true); tx.onerror = () => rej(tx.error); });
+}
+function idbDel(store, key){
+  return new Promise(res => { if(!idb) return res(false); const tx = idb.transaction(store,'readwrite'); tx.objectStore(store).delete(key); tx.oncomplete = () => res(true); tx.onerror = () => res(false); });
+}
+function idbKeys(store){
+  return new Promise(res => { if(!idb) return res([]); const t = idb.transaction(store,'readonly').objectStore(store).getAllKeys(); t.onsuccess = () => res(t.result || []); t.onerror = () => res([]); });
+}
+
+let DB = null;
+function emptyDB(){ return { app:'lifepose', version:1, children:[], settings:{ author:'久保田', pinHash:'', lastBackupAt:'', lastAutoSnap:'' } }; }
+
+let saveTimer = null;
+function save(){
+  DB.savedAt = new Date().toISOString();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 150);
+}
+async function flush(){
+  const json = JSON.stringify(DB);
+  try { await idbPut('kv', KEY_MAIN, json); } catch(e){ toast('保存に失敗しました：' + e.message); }
+  try { if(json.length < 4500000) localStorage.setItem(LS_MIRROR, json); } catch(e){ /* 容量超過は無視（IndexedDBが本体） */ }
+}
+async function load(){
+  idb = await openIDB();
+  let json = await idbGet('kv', KEY_MAIN);
+  if(!json){ try { json = localStorage.getItem(LS_MIRROR); } catch(e){} }
+  DB = json ? migrate(JSON.parse(json)) : emptyDB();
+  if(!json) await flush();
+  try { if(navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch(e){}
+  await autoSnapshot();
+}
+function migrate(d){
+  const base = emptyDB();
+  d.settings = Object.assign(base.settings, d.settings || {});
+  d.children = (d.children || []).map(normChild);
+  return d;
+}
+function newChild(){
+  return {
+    id: uid(), name:'', kana:'', birth:'', gradeOverride:'', address:'', city:'', startDate:'', status:'在籍', endDate:'', note:'',
+    guardian:{ name:'', relation:'', phone:'', contact:'', family:'', wish:'', other:'' },
+    school:{ name:'', klass:'', classType:'', exchange:'', teacher:'', contact:'', care:'' },
+    services:[],
+    cert:{ number:'', city:'', start:'', end:'', period:'', amount:'', note:'' },
+    medical:{ diagnosis:'', ryoiku:'', techo:'', hospital:'', meds:'', traits:'', caution:'' },
+    monMonths:[], updMonth:'', plans:{}, statuses:{},
+    records:[], test:false, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()
+  };
+}
+function normChild(c){
+  const n = newChild();
+  const out = Object.assign(n, c);
+  for(const k of ['guardian','school','cert','medical']) out[k] = Object.assign(newChild()[k], c[k] || {});
+  out.services = Array.isArray(c.services) ? c.services : [];
+  out.records = Array.isArray(c.records) ? c.records : [];
+  out.monMonths = Array.isArray(c.monMonths) ? c.monMonths : [];
+  out.plans = c.plans || {}; out.statuses = c.statuses || {};
+  return out;
+}
+/* 1日1回、端末内に自動スナップショット（最新7件を保持） */
+async function autoSnapshot(force){
+  const today = todayStr();
+  if(!force && DB.settings.lastAutoSnap === today) return;
+  if(!DB.children.length && !force) return;
+  const key = new Date().toISOString();
+  try {
+    await idbPut('snap', key, JSON.stringify(DB));
+    const keys = (await idbKeys('snap')).sort();
+    while(keys.length > 7){ await idbDel('snap', keys.shift()); }
+    DB.settings.lastAutoSnap = today; save();
+  } catch(e){}
+}
+
+/* ---------- 予定（更新・モニタリング） ---------- */
+function planFor(c, y){
+  if(c.plans && c.plans[y]) return c.plans[y];
+  const p = {};
+  (c.monMonths || []).forEach(m => { p[m] = 'M'; });
+  if(c.updMonth){ const m = +c.updMonth; p[m] = p[m] ? 'MU' : 'U'; }
+  return p;
+}
+function typeLabel(t, short){
+  if(!t) return '';
+  if(short) return t === 'M' ? 'モ' : t === 'U' ? '更' : 'モ更';
+  return t === 'M' ? 'モニタリング' : t === 'U' ? '更新' : 'モニタリング・更新';
+}
+function statusOf(c, y, m){ return (c.statuses || {})[ymKey(y,m)] || '未対応'; }
+function cmpYM(y, m){ const d = nowDate(); const a = y*12+m, b = d.getFullYear()*12 + d.getMonth()+1; return a - b; }
+function cellState(c, y, m){
+  const t = planFor(c, y)[m];
+  if(!t) return null;
+  const st = statusOf(c, y, m);
+  const diff = cmpYM(y, m);
+  if(st === '完了') return 'done';
+  if(diff < 0){
+    // アプリに登録する前の月は「期限超過」にしない
+    const cr = c.createdAt ? new Date(c.createdAt) : null;
+    if(cr && (y*12+m) < (cr.getFullYear()*12 + cr.getMonth()+1)) return 'past';
+    return EARLY.includes(st) ? 'over' : 'past';
+  }
+  if(diff === 0) return 'cur';
+  if(diff === 1) return 'next';
+  return 'fut';
+}
+/* 氏名の色：期限超過 > 今月未完了 > 来月対象 */
+function nameState(c){
+  if(c.status !== '在籍') return '';
+  const d = nowDate(); const y = d.getFullYear(), m = d.getMonth()+1;
+  for(let i = 1; i <= 12; i++){ let yy = y, mm = m - i; while(mm < 1){ mm += 12; yy--; } if(cellState(c, yy, mm) === 'over') return 'over'; }
+  if(cellState(c, y, m) === 'cur') return 'cur';
+  const n = nextYM(); if(cellState(c, n.y, n.m) === 'next') return 'next';
+  return '';
+}
+function nextYM(off = 1){ const d = nowDate(); let y = d.getFullYear(), m = d.getMonth()+1+off; while(m>12){ m-=12; y++; } return {y, m}; }
+function overdueList(c){
+  const out = []; const d = nowDate(); const y = d.getFullYear(), m = d.getMonth()+1;
+  for(let i = 1; i <= 12; i++){ let yy = y, mm = m - i; while(mm < 1){ mm += 12; yy--; } if(cellState(c, yy, mm) === 'over') out.push({y:yy, m:mm}); }
+  return out;
+}
+function certDaysLeft(c){
+  if(!c.cert || !c.cert.end) return null;
+  const e = new Date(c.cert.end + 'T00:00:00'); const t = new Date(todayStr() + 'T00:00:00');
+  return Math.round((e - t) / 86400000);
+}
+
+/* ---------- 画面状態 ---------- */
+const UI = {
+  tab:'home', childId:null,
+  list:{ q:'', status:'在籍', svc:'', month:'', monthKind:'any', city:'', grade:'', todo:false, preset:'' },
+  year: nowDate().getFullYear(),
+  rec:{ q:'', cat:'', from:'', to:'' },
+  childRec:{ q:'', cat:'' },
+};
+const app = () => $('#app');
+function active(){ return DB.children.filter(c => c.status === '在籍'); }
+function getChild(id){ return DB.children.find(c => c.id === id); }
+
+async function showPersist(){
+  const el = $('#persistState'); if(!el) return;
+  let ok = false; try { ok = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : false; } catch(e){}
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  el.textContent = ok ? '有効（端末の空き容量が少なくても消されにくい状態）' : standalone ? 'ホーム画面アプリとして保存中' : '未確定（ホーム画面に追加して使ってください）';
+}
+function render(){
+  let html = '';
+  if(UI.childId){ html = viewChild(getChild(UI.childId)); }
+  else if(UI.tab === 'home') html = viewHome();
+  else if(UI.tab === 'list') html = viewList();
+  else if(UI.tab === 'year') html = viewYear();
+  else if(UI.tab === 'rec') html = viewAllRecords();
+  else if(UI.tab === 'set') html = viewSettings();
+  else if(UI.tab === 'stats') html = viewStats();
+  html += tabs();
+  const keepScroll = window.scrollY;
+  app().innerHTML = html;
+  if(render.keep) window.scrollTo(0, keepScroll); else window.scrollTo(0, 0);
+  render.keep = false;
+  if(UI.tab === 'set' && !UI.childId) showPersist();
+}
+function rerender(){ render.keep = true; render(); }
+function tabs(){
+  const t = [['home','⌂','ホーム'],['list','👥','利用者'],['year','📅','年間表'],['rec','📝','記録'],['set','⚙︎','設定']];
+  return `<nav class="tabs">${t.map(([k,ic,l]) => `<button data-act="tab" data-v="${k}" class="${UI.tab===k && !UI.childId?'on':''}"><span class="ic">${ic}</span>${l}</button>`).join('')}</nav>`;
+}
+function header(title, back){
+  return `<header class="top">${back ? `<button class="back" data-act="back">‹ 戻る</button>` : ''}<h1>${esc(title)}</h1></header>`;
+}
+
+/* ---------- ホーム ---------- */
+function viewHome(){
+  const kids = active();
+  const d = nowDate(); const y = d.getFullYear(), m = d.getMonth()+1; const n = nextYM();
+  const cnt = (yy, mm, kind) => kids.filter(c => { const t = planFor(c, yy)[mm]; return t && t.includes(kind); }).length;
+  const curTodo = kids.filter(c => { const s = cellState(c, y, m); return s === 'cur'; });
+  const overs = kids.filter(c => overdueList(c).length);
+  const certs = kids.filter(c => { const dl = certDaysLeft(c); return dl !== null && dl <= 60; }).sort((a,b) => certDaysLeft(a) - certDaysLeft(b));
+  const nextKids = kids.filter(c => planFor(c, n.y)[n.m]);
+  let banner = '';
+  if(d.getDate() >= 10 && nextKids.length){
+    const notStarted = nextKids.filter(c => statusOf(c, n.y, n.m) === '未対応');
+    banner = `<div class="banner"><b>📣 ${n.m}月の対象者 ${nextKids.length}名（日程調整の時期です）</b>
+      ${notStarted.length ? `まだ「未対応」の児童が${notStarted.length}名います。保護者・学校・事業所との日程調整を始めましょう。` : 'すべて日程調整に着手済みです。'}
+      <div style="margin-top:8px"><button class="btn sm sec" data-act="preset" data-v="next">対象者を見る</button></div></div>`;
+  }
+  const noBackup = !DB.settings.lastBackupAt || (Date.now() - new Date(DB.settings.lastBackupAt)) > 7*86400000;
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const notHome = isIOS && !navigator.standalone && !matchMedia('(display-mode: standalone)').matches;
+  return header('ライフポース 業務管理') + `<main>
+    ${notHome ? `<div class="banner"><b>📱 ホーム画面から開いてください</b>Safariの画面のままだと、しばらく使わないとデータが消えることがあります。共有ボタン →「ホーム画面に追加」で追加し、そのアイコンから使ってください。</div>` : ''}
+    ${DB.children.length === 0 ? `<div class="card"><h2>はじめに</h2><p class="muted">まだ児童が登録されていません。</p>
+      <div class="row"><button class="btn" data-act="newChild">＋ 児童を登録</button><button class="btn sec" data-act="tab" data-v="set">取り込み・設定へ</button></div></div>` : ''}
+    ${banner}
+    ${noBackup && DB.children.length ? `<div class="banner" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a"><b>💾 バックアップをおすすめします</b>${DB.settings.lastBackupAt ? '前回のバックアップから1週間以上たっています。' : 'まだバックアップファイルを書き出していません。'}<div style="margin-top:8px"><button class="btn sm" data-act="exportBackup">今すぐ書き出す</button></div></div>` : ''}
+    <div class="grid2" style="margin-bottom:12px">
+      <button class="stat" data-act="preset" data-v="active"><div class="n">${kids.length}</div><div class="l">担当児童（在籍中）</div></button>
+      <button class="stat ${overs.length?'warn':''}" data-act="preset" data-v="over"><div class="n">${overs.length}</div><div class="l">期限超過（未実施）</div></button>
+      <button class="stat" data-act="preset" data-v="curU"><div class="n">${cnt(y,m,'U')}</div><div class="l">今月の更新（${m}月）</div></button>
+      <button class="stat" data-act="preset" data-v="curM"><div class="n">${cnt(y,m,'M')}</div><div class="l">今月のモニタリング</div></button>
+      <button class="stat" data-act="preset" data-v="nextU"><div class="n">${cnt(n.y,n.m,'U')}</div><div class="l">来月の更新（${n.m}月）</div></button>
+      <button class="stat" data-act="preset" data-v="nextM"><div class="n">${cnt(n.y,n.m,'M')}</div><div class="l">来月のモニタリング</div></button>
+    </div>
+    <button class="btn block sec" style="margin-bottom:12px" data-act="tab" data-v="stats">📊 統計を見る（市町村・サービス・事業所の割合）</button>
+    <div class="card"><h2>今月の未完了 <span class="r muted">${curTodo.length}名</span></h2>
+      ${curTodo.length ? `<div class="list">${curTodo.map(c => childItem(c, `${typeLabel(planFor(c,y)[m])}｜${statusOf(c,y,m)}`)).join('')}</div>` : '<p class="muted">ありません</p>'}</div>
+    <div class="card"><h2>受給者証の期限（60日以内）<span class="r muted">${certs.length}名</span></h2>
+      ${certs.length ? `<div class="list">${certs.map(c => { const dl = certDaysLeft(c); return childItem(c, `期限 ${shortDate(c.cert.end)}（${dl < 0 ? '期限切れ' : 'あと' + dl + '日'}）`); }).join('')}</div>` : '<p class="muted">ありません（受給者証の終了日が登録された児童が対象）</p>'}</div>
+    <p class="muted small" style="text-align:center">データはこの端末内にのみ保存されています｜v${APP_VER}</p>
+  </main><button class="btn fab" data-act="newChild">＋ 児童</button>`;
+}
+function childItem(c, extra){
+  const st = nameState(c);
+  return `<button class="item" data-act="openChild" data-id="${c.id}">
+    <span class="nm ${st ? 'st-'+st : ''}">${esc(c.name || '（氏名未入力）')}</span>
+    ${c.status !== '在籍' ? '<span class="tag end">利用終了</span>' : ''}${c.test ? '<span class="tag">テスト</span>' : ''}
+    <div class="meta">${esc([ageText(c.birth), gradeOf(c), c.city, c.school.name].filter(Boolean).join('｜'))}</div>
+    ${extra ? `<div class="meta">${esc(extra)}</div>` : ''}
+  </button>`;
+}
+
+/* ---------- 利用者一覧 ---------- */
+function applyPreset(p){
+  const L = UI.list; Object.assign(L, { q:'', status:'在籍', svc:'', month:'', monthKind:'any', city:'', grade:'', todo:false, preset:p });
+  const d = nowDate(); const n = nextYM();
+  if(p === 'curU'){ L.month = d.getMonth()+1; L.monthKind = 'U'; L.year = d.getFullYear(); }
+  if(p === 'curM'){ L.month = d.getMonth()+1; L.monthKind = 'M'; L.year = d.getFullYear(); }
+  if(p === 'nextU'){ L.month = n.m; L.monthKind = 'U'; L.year = n.y; }
+  if(p === 'nextM'){ L.month = n.m; L.monthKind = 'M'; L.year = n.y; }
+  if(p === 'next'){ L.month = n.m; L.monthKind = 'any'; L.year = n.y; }
+  UI.tab = 'list'; UI.childId = null;
+}
+function filterChildren(){
+  const L = UI.list; const q = L.q.trim().toLowerCase();
+  const yr = L.year || nowDate().getFullYear();
+  return DB.children.filter(c => {
+    if(L.status && c.status !== L.status) return false;
+    if(q){
+      const hay = [c.name, c.kana, c.school.name, c.city, c.note, ...c.services.map(s => s.office)].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    if(L.svc && !c.services.some(s => s.type === L.svc)) return false;
+    if(L.city && c.city !== L.city) return false;
+    if(L.grade && gradeOf(c) !== L.grade) return false;
+    if(L.month){
+      const t = planFor(c, yr)[+L.month];
+      if(!t) return false;
+      if(L.monthKind !== 'any' && !t.includes(L.monthKind)) return false;
+    }
+    if(L.todo){ const d = nowDate(); const s = cellState(c, d.getFullYear(), d.getMonth()+1); if(s !== 'cur') return false; }
+    if(L.preset === 'over' && !overdueList(c).length) return false;
+    return true;
+  }).sort((a, b) => (a.kana || a.name).localeCompare(b.kana || b.name, 'ja'));
+}
+function viewList(){
+  const L = UI.list; const rows = filterChildren();
+  const cities = [...new Set(DB.children.map(c => c.city).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ja'));
+  const yr = L.year || nowDate().getFullYear();
+  const presetName = {over:'期限超過の児童', curU:'今月の更新', curM:'今月のモニタリング', nextU:'来月の更新', nextM:'来月のモニタリング', next:'来月の対象者'}[L.preset];
+  return header('利用者一覧') + `<main>
+    <div class="search"><input type="search" id="q" placeholder="氏名・ふりがな・学校・事業所で検索" value="${esc(L.q)}"></div>
+    ${presetName ? `<div class="row" style="margin-bottom:8px"><span class="tag b" style="font-size:13px">${presetName}</span><button class="btn sm ghost" data-act="clearFilter">絞り込み解除</button></div>` : ''}
+    <div class="chips" style="margin-bottom:8px">
+      ${['在籍','利用終了',''].map(s => `<button class="chip ${L.status===s?'on':''}" data-act="lf" data-k="status" data-v="${s}">${s || 'すべて'}</button>`).join('')}
+      <button class="chip ${L.todo?'on':''}" data-act="lf" data-k="todo" data-v="${L.todo?'':'1'}">今月未完了</button>
+    </div>
+    <details class="more" ${L.svc||L.city||L.grade||L.month ? 'open' : ''}><summary>詳しく絞り込む</summary>
+      <div class="card" style="margin-top:6px">
+        <label class="f"><span>利用サービス</span><select data-lf="svc"><option value="">すべて</option>${SVC_TYPES.map(s => `<option ${L.svc===s?'selected':''}>${s}</option>`).join('')}</select></label>
+        <div class="grid2">
+          <label class="f"><span>市町村</span><select data-lf="city"><option value="">すべて</option>${cities.map(s => `<option ${L.city===s?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+          <label class="f"><span>学年</span><select data-lf="grade"><option value="">すべて</option>${GRADES.map(s => `<option ${L.grade===s?'selected':''}>${s}</option>`).join('')}</select></label>
+          <label class="f"><span>対象月（${yr}年）</span><select data-lf="month"><option value="">指定なし</option>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<option value="${m}" ${+L.month===m?'selected':''}>${m}月</option>`).join('')}</select></label>
+          <label class="f"><span>区分</span><select data-lf="monthKind"><option value="any" ${L.monthKind==='any'?'selected':''}>更新・モニタリング</option><option value="U" ${L.monthKind==='U'?'selected':''}>更新のみ</option><option value="M" ${L.monthKind==='M'?'selected':''}>モニタリングのみ</option></select></label>
+        </div>
+      </div>
+    </details>
+    <div class="row" style="margin:6px 2px"><span class="muted">${rows.length}名</span><span style="flex:1"></span><button class="btn sm ghost" data-act="exportCSV">CSV出力</button></div>
+    <div class="list">${rows.length ? rows.map(c => listItem(c, yr)).join('') : '<div class="item muted">該当する児童はいません</div>'}</div>
+  </main><button class="btn fab" data-act="newChild">＋ 児童</button>`;
+}
+function listItem(c, yr){
+  const p = planFor(c, yr);
+  const mon = Object.keys(p).filter(m => p[m].includes('M')).map(Number).sort((a,b)=>a-b);
+  const upd = Object.keys(p).filter(m => p[m].includes('U')).map(Number);
+  const svcs = [...new Set(c.services.map(s => SVC_SHORT[s.type] || s.type))];
+  const offices = c.services.map(s => s.office).filter(Boolean);
+  const d = nowDate(); const cur = planFor(c, d.getFullYear())[d.getMonth()+1];
+  const dl = certDaysLeft(c);
+  const st = nameState(c);
+  return `<button class="item" data-act="openChild" data-id="${c.id}">
+    <span class="nm ${st ? 'st-'+st : ''}">${esc(c.name || '（氏名未入力）')}</span>
+    <span class="muted small">${esc(c.kana)}</span>
+    ${c.status !== '在籍' ? '<span class="tag end">利用終了</span>' : ''}${c.test ? '<span class="tag">テスト</span>' : ''}
+    <div class="meta">${esc([ageText(c.birth), gradeOf(c), c.city, c.school.name].filter(Boolean).join('｜') || '基本情報 未入力')}</div>
+    <div>${svcs.map(s => `<span class="tag b">${esc(s)}</span>`).join('')}${offices.map(o => `<span class="tag">${esc(o)}</span>`).join('')}</div>
+    <div class="meta">更新：${upd.length ? upd.join('・') + '月' : '—'}　モニ：${mon.length ? mon.join('・') + '月' : '—'}${cur ? `　今月：${esc(statusOf(c, d.getFullYear(), d.getMonth()+1))}` : ''}${dl !== null ? `　受給者証：${shortDate(c.cert.end)}${dl<=60 ? (dl<0?'（期限切れ）':'（残' + dl + '日）') : ''}` : ''}</div>
+  </button>`;
+}
+
+/* ---------- 児童個別ページ ---------- */
+function kv(pairs){
+  const rows = pairs.filter(([, v]) => v !== undefined && v !== null && String(v).trim() !== '');
+  if(!rows.length) return '<p class="muted small">未入力</p>';
+  return `<dl class="kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+}
+function viewChild(c){
+  if(!c){ UI.childId = null; return viewList(); }
+  const a = calcAge(c.birth, nowDate());
+  const g = gradeOf(c);
+  const y = UI.year;
+  const p = planFor(c, y);
+  const custom = !!(c.plans && c.plans[y]);
+  const recs = filteredChildRecords(c);
+  const st = nameState(c);
+  return header(c.name || '児童', true) + `<main>
+    <div class="card">
+      <div class="row"><span class="nm ${st?'st-'+st:''}" style="font-size:20px;font-weight:700">${esc(c.name)}</span>
+        ${c.status !== '在籍' ? '<span class="tag end">利用終了</span>' : '<span class="tag b">在籍中</span>'}${c.test ? '<span class="tag">テスト</span>' : ''}</div>
+      <div class="muted">${esc(c.kana)}</div>
+      <div style="margin-top:6px;font-size:15px">${a ? `<b>${esc(ageText(c.birth))}</b>（月齢${a.totalMonths}か月）` : '<span class="muted">生年月日 未登録</span>'}　${g ? `<b>${esc(g)}</b>${c.gradeOverride ? '<span class="tag">手動</span>' : ''}` : ''}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-act="newRecord">＋ 支援経過を記録</button><button class="btn sm sec" data-act="editChild">基本情報を編集</button></div>
+    </div>
+
+    <div class="card"><h2>📅 更新・モニタリング
+      <span class="r row"><button class="btn sm ghost" data-act="yr" data-v="-1">‹</button><b>${y}年</b><button class="btn sm ghost" data-act="yr" data-v="1">›</button></span></h2>
+      <div class="muted small" style="margin-bottom:6px">定期設定：モニタリング ${c.monMonths.length ? c.monMonths.join('・') + '月' : '—'}／更新 ${c.updMonth ? c.updMonth + '月' : '—'}
+        ${custom ? `<br><span style="color:#9a3412">※${y}年は個別に変更されています</span> <button class="btn sm ghost" data-act="resetPlan">定期設定に戻す</button>` : ''}</div>
+      <div class="months">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => {
+        const t = p[m]; const s = cellState(c, y, m);
+        return `<button class="cell ${s ? 'st-'+s : ''}" style="border:1px solid var(--line);border-radius:8px;height:52px" data-act="cellOpen" data-id="${c.id}" data-y="${y}" data-m="${m}">${m}月<span class="t">${typeLabel(t, true)}</span></button>`;
+      }).join('')}</div>
+      <div class="muted small" style="margin-top:6px">月を押すと、区分（モ／更）と対応状況を変更できます。</div>
+      ${Object.keys(p).length ? `<div style="margin-top:8px">${Object.keys(p).map(Number).sort((a,b)=>a-b).map(m => `<div class="small">${m}月：${typeLabel(p[m])} — <b>${esc(statusOf(c, y, m))}</b></div>`).join('')}</div>` : ''}
+    </div>
+
+    <div class="card"><h2>📝 支援経過記録 <span class="r muted small">${c.records.length}件</span></h2>
+      <div class="row" style="margin-bottom:8px">
+        <input type="search" id="crq" placeholder="記録内を検索" value="${esc(UI.childRec.q)}" style="flex:1;min-width:140px">
+        <select id="crcat" style="width:auto"><option value="">全区分</option>${RECORD_CATS.map(k => `<option ${UI.childRec.cat===k?'selected':''}>${k}</option>`).join('')}</select>
+      </div>
+      <div class="row" style="margin-bottom:8px"><button class="btn sm ghost" data-act="printRecords">印刷・PDF</button></div>
+      ${recs.length ? recs.map(r => recHTML(r)).join('') : '<p class="muted">記録はまだありません</p>'}
+    </div>
+
+    <div class="card"><h2>基本情報</h2>${kv([['生年月日', c.birth ? jpDate(c.birth) : ''],['住所', c.address],['市町村', c.city],['利用開始日', jpDate(c.startDate)],['在籍状況', c.status],['利用終了日', jpDate(c.endDate)],['備考', c.note]])}</div>
+    <div class="card"><h2>保護者</h2>${kv([['氏名', c.guardian.name],['続柄', c.guardian.relation],['電話番号', c.guardian.phone],['連絡方法', c.guardian.contact],['家庭状況', c.guardian.family],['保護者の希望', c.guardian.wish],['特記事項', c.guardian.other]])}
+      ${c.guardian.phone ? `<a class="btn sm sec" style="margin-top:8px;text-decoration:none" href="tel:${esc(c.guardian.phone.replace(/[^\d+]/g,''))}">📞 電話をかける</a>` : ''}</div>
+    <div class="card"><h2>学校・園</h2>${kv([['所属', c.school.name],['学年・クラス', c.school.klass],['通常級・支援級', c.school.classType],['交流級', c.school.exchange],['担任', c.school.teacher],['連絡先', c.school.contact],['配慮事項', c.school.care]])}</div>
+    <div class="card"><h2>福祉サービス・利用事業所</h2>${c.services.length ? c.services.map(s => `<div class="svc-box"><b>${esc(s.office || '（事業所名未入力）')}</b> <span class="tag b">${esc(s.type)}</span>${SAME_CORP.includes(s.office) ? '<span class="tag">同法人</span>' : ''}
+      ${kv([['利用曜日', s.days],['利用日数', s.dayCount],['支給決定日数', s.approvedDays],['担当者', s.staff],['連絡先', s.contact]])}</div>`).join('') : '<p class="muted small">未登録</p>'}</div>
+    <div class="card"><h2>受給者証</h2>${kv([['受給者証番号', c.cert.number],['発行市町村', c.cert.city],['支給決定開始', jpDate(c.cert.start)],['支給決定終了', jpDate(c.cert.end)],['相談支援有効期間', c.cert.period],['支給量', c.cert.amount],['特記事項', c.cert.note]])}</div>
+    <details class="card more"><summary>医療・発達情報（機微情報）</summary><div style="margin-top:8px">${kv([['診断名', c.medical.diagnosis],['療育手帳', c.medical.ryoiku],['障害者手帳', c.medical.techo],['医療機関', c.medical.hospital],['服薬', c.medical.meds],['発達特性', c.medical.traits],['支援上の注意', c.medical.caution]])}</div></details>
+
+    <div class="card"><h2>在籍・データ管理</h2>
+      ${c.status === '在籍'
+        ? `<button class="btn block sec" data-act="endChild">利用終了にする</button><p class="muted small">利用終了にしても情報と記録は残り、「利用終了」で検索できます。</p>`
+        : `<button class="btn block sec" data-act="reactivate">在籍中に戻す</button>`}
+      <details class="more" style="margin-top:10px"><summary>完全削除（取り消し不可）</summary>
+        <p class="muted small">通常は「利用終了」を使ってください。削除すると支援経過記録もすべて消えます。</p>
+        <button class="btn block danger" data-act="deleteChild">この児童のデータを削除する</button></details>
+    </div>
+  </main>`;
+}
+function filteredChildRecords(c){
+  const q = UI.childRec.q.trim().toLowerCase(); const cat = UI.childRec.cat;
+  return c.records.filter(r => (!cat || r.category === cat) && (!q || recText(r).toLowerCase().includes(q)))
+    .sort((a, b) => (b.date + (b.time||'')).localeCompare(a.date + (a.time||'')));
+}
+function recText(r){ return [r.category, r.partner, r.place, r.consult, r.support, r.result, r.next, r.check, r.author].join(' '); }
+function recHTML(r, child){
+  const part = (l, v) => v ? `<div class="lbl">${l}</div><div class="body" style="margin-top:0">${esc(v)}</div>` : '';
+  return `<div class="rec">
+    <div class="hd"><span class="dt">${esc(jpDate(r.date))}${r.time ? '　' + esc(r.time) : ''}</span><span class="tag b">${esc(r.category || '未分類')}</span>
+      ${child ? `<button class="tag" style="border:0" data-act="openChild" data-id="${child.id}">${esc(child.name)}</button>` : ''}
+      <span style="flex:1"></span><button class="btn sm ghost" data-act="editRecord" data-cid="${child ? child.id : ''}" data-id="${r.id}">編集</button></div>
+    <div class="muted small">記録者：${esc(r.author || '')}${r.partner ? '｜相手：' + esc(r.partner) : ''}${r.place ? '｜場所：' + esc(r.place) : ''}${r.history && r.history.length ? `｜修正${r.history.length}回` : ''}</div>
+    ${part('相談内容', r.consult)}${part('支援内容', r.support)}${part('対応結果', r.result)}${part('今後の対応', r.next)}${part('次回確認事項', r.check)}
+  </div>`;
+}
+
+/* ---------- 年間表 ---------- */
+function viewYear(){
+  const y = UI.year; const kids = active().sort((a,b) => (a.kana||a.name).localeCompare(b.kana||b.name, 'ja'));
+  const d = nowDate(); const curM = d.getFullYear() === y ? d.getMonth()+1 : 0;
+  return header('年間管理表') + `<main>
+    <div class="row" style="justify-content:center;margin-bottom:8px"><button class="btn sm ghost" data-act="yr" data-v="-1">‹ 前年</button><b style="font-size:18px">${y}年</b><button class="btn sm ghost" data-act="yr" data-v="1">翌年 ›</button></div>
+    <div class="legend"><span class="st-over">期限超過</span><span class="st-cur">今月・未完了</span><span class="st-next">来月</span><span class="st-fut">予定</span><span class="st-past">対応中・登録前</span><span class="st-done" style="border:1px solid var(--line)">完了</span></div>
+    <div class="muted small" style="margin-bottom:6px">モ＝モニタリング、更＝更新。マスを押すと変更できます。</div>
+    ${kids.length ? `<div class="tbl-wrap"><table class="yr"><thead><tr><th class="nm">氏名</th>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<th class="${m===curM?'cur':''}">${m}月</th>`).join('')}</tr></thead><tbody>
+      ${kids.map(c => { const p = planFor(c, y); const st = nameState(c); return `<tr><td class="nm"><button style="border:0;background:none;padding:0;text-align:left;font-weight:700;font-size:13px" data-act="openChild" data-id="${c.id}"><span class="nm ${st?'st-'+st:''}" style="position:static">${esc(c.name)}</span></button></td>
+        ${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => { const s = cellState(c, y, m); return `<td><button class="cell ${s ? 'st-'+s : ''}" data-act="cellOpen" data-id="${c.id}" data-y="${y}" data-m="${m}">${typeLabel(p[m], true)}</button></td>`; }).join('')}</tr>`; }).join('')}
+    </tbody></table></div>` : '<p class="muted">在籍中の児童がいません</p>'}
+  </main>`;
+}
+
+/* ---------- 全体の記録 ---------- */
+function viewAllRecords(){
+  const R = UI.rec; const q = R.q.trim().toLowerCase();
+  let all = [];
+  DB.children.forEach(c => c.records.forEach(r => all.push({ r, c })));
+  all = all.filter(({ r, c }) => (!R.cat || r.category === R.cat) && (!R.from || r.date >= R.from) && (!R.to || r.date <= R.to) && (!q || (recText(r) + ' ' + c.name + ' ' + c.kana).toLowerCase().includes(q)))
+    .sort((a, b) => (b.r.date + (b.r.time||'')).localeCompare(a.r.date + (a.r.time||'')));
+  const shown = all.slice(0, 200);
+  return header('支援経過記録（全児童）') + `<main>
+    <div class="search"><input type="search" id="rq" placeholder="キーワード・児童名で検索" value="${esc(R.q)}"></div>
+    <div class="card">
+      <label class="f"><span>対応区分</span><select id="rcat"><option value="">すべて</option>${RECORD_CATS.map(k => `<option ${R.cat===k?'selected':''}>${k}</option>`).join('')}</select></label>
+      <div class="grid2"><label class="f"><span>期間（から）</span><input type="date" id="rfrom" value="${esc(R.from)}"></label><label class="f"><span>期間（まで）</span><input type="date" id="rto" value="${esc(R.to)}"></label></div>
+    </div>
+    <div class="muted" style="margin:6px 2px">${all.length}件${all.length > 200 ? '（新しい200件を表示）' : ''}</div>
+    <div class="card">${shown.length ? shown.map(({ r, c }) => recHTML(r, c)).join('') : '<p class="muted">該当する記録はありません</p>'}</div>
+  </main><button class="btn fab" data-act="pickChildForRecord">＋ 記録</button>`;
+}
+
+/* ---------- 統計 ---------- */
+function barRows(entries, total, unit = '名'){
+  if(!entries.length) return '<p class="muted small">データがありません</p>';
+  const max = Math.max(...entries.map(e => e[1]), 1);
+  return entries.map(([label, n, color]) => {
+    const pct = total ? Math.round(n / total * 1000) / 10 : 0;
+    return `<div class="bar-row"><div class="bar-lbl">${esc(label)}</div><div class="bar-track"><div class="bar-fill" style="width:${n / max * 100}%;${color ? 'background:' + color : ''}"></div></div><div class="bar-num">${n}${unit}<span class="muted small">（${pct}%）</span></div></div>`;
+  }).join('');
+}
+function countBy(arr, fn){ const m = new Map(); arr.forEach(x => { [].concat(fn(x)).forEach(k => m.set(k, (m.get(k) || 0) + 1)); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
+function viewStats(){
+  const kids = UI.statsAll ? DB.children.slice() : active();
+  const N = kids.length;
+  const city = countBy(kids, c => c.city || '未登録');
+  // サービス：児童単位（1人が複数サービスを使う場合はそれぞれに数えるため合計は100%を超えることがあります）
+  const svcChild = SVC_TYPES.map(t => [t, kids.filter(c => c.services.some(s => s.type === t)).length]).filter(e => e[1]);
+  const noSvc = kids.filter(c => !c.services.length).length;
+  const comb = countBy(kids, c => { const t = [...new Set(c.services.map(s => SVC_SHORT[s.type] || s.type))]; return t.length ? t.join('＋') : '未登録'; });
+  // 事業所：利用件数単位
+  const uses = kids.flatMap(c => c.services.filter(s => s.office).map(s => ({ c, s })));
+  const office = countBy(uses, u => u.s.office);
+  const sameUses = uses.filter(u => SAME_CORP.includes(u.s.office)).length;
+  const sameKids = kids.filter(c => c.services.some(s => SAME_CORP.includes(s.office))).length;
+  const otherOnlyKids = kids.filter(c => c.services.some(s => s.office) && !c.services.some(s => SAME_CORP.includes(s.office))).length;
+  const gradeOrder = g => { const i = GRADES.indexOf(g); return i < 0 ? 99 : i; };
+  const grade = countBy(kids, c => gradeOf(c) || '生年月日未登録').sort((a, b) => gradeOrder(a[0]) - gradeOrder(b[0]));
+  const freq = countBy(kids, c => { const n = c.monMonths.length; return n === 0 ? '未設定' : n >= 12 ? '毎月' : `年${n}回`; }).sort((a, b) => a[0].localeCompare(b[0], 'ja', { numeric: true }));
+  const y = nowDate().getFullYear();
+  const monthly = [1,2,3,4,5,6,7,8,9,10,11,12].map(m => { const ps = kids.map(c => planFor(c, y)[m] || ''); return [m, ps.filter(t => t.includes('U')).length, ps.filter(t => t.includes('M')).length]; });
+  const mx = Math.max(1, ...monthly.map(r => r[1] + r[2]));
+  const thisYearNew = kids.filter(c => c.startDate && c.startDate.startsWith(String(y))).length;
+  return header('統計・利用者分析', true) + `<main>
+    <div class="chips" style="margin-bottom:10px"><button class="chip ${!UI.statsAll?'on':''}" data-act="statsAll" data-v="">在籍中のみ</button><button class="chip ${UI.statsAll?'on':''}" data-act="statsAll" data-v="1">利用終了も含む</button></div>
+    <div class="grid2" style="margin-bottom:12px">
+      <div class="stat"><div class="n">${N}</div><div class="l">対象児童</div></div>
+      <div class="stat"><div class="n">${thisYearNew}</div><div class="l">${y}年の新規利用</div></div>
+      ${UI.statsAll ? `<div class="stat"><div class="n">${active().length}</div><div class="l">在籍中</div></div><div class="stat"><div class="n">${DB.children.length - active().length}</div><div class="l">利用終了</div></div>` : ''}
+    </div>
+    <div class="card"><h2>市町村別</h2>${barRows(city, N)}</div>
+    <div class="card"><h2>利用サービス別（児童単位）</h2>${barRows(svcChild.concat(noSvc ? [['未登録', noSvc, '#d1d5db']] : []), N)}
+      <p class="muted small">複数のサービスを使う児童はそれぞれに数えるため、合計が100%を超えることがあります。</p>
+      <div class="sec-title" style="margin-left:0">サービスの組み合わせ</div>${barRows(comb, N)}</div>
+    <div class="card"><h2>同法人・他法人</h2>
+      <div class="sec-title" style="margin-left:0">児童単位</div>
+      ${barRows([['同法人を利用', sameKids, '#2563eb'], ['他法人のみ', otherOnlyKids, '#94a3b8']], N)}
+      <div class="sec-title" style="margin-left:0">事業所利用件数単位（全${uses.length}件）</div>
+      ${barRows([['同法人', sameUses, '#2563eb'], ['他法人', uses.length - sameUses, '#94a3b8']], uses.length, '件')}
+      <p class="muted small">同法人：${SAME_CORP.join('・')}。事業所名が一致したものを同法人として数えます。</p></div>
+    <div class="card"><h2>利用事業所別（利用件数）</h2>${barRows(office.map(([k, n]) => [k, n, SAME_CORP.includes(k) ? '#2563eb' : '#94a3b8']), uses.length, '件')}</div>
+    <div class="card"><h2>学年別</h2>${barRows(grade, N)}</div>
+    <div class="card"><h2>モニタリング頻度別</h2>${barRows(freq, N)}<p class="muted small">定期設定のモニタリング月の数で集計しています。</p></div>
+    <div class="card"><h2>${y}年 月別の対象者数</h2>
+      <div class="legend"><span class="st-next">更新</span><span class="st-fut">モニタリング</span></div>
+      ${monthly.map(([m, u, mo]) => `<div class="bar-row"><div class="bar-lbl" style="width:3em">${m}月</div><div class="bar-track" style="display:flex"><div class="bar-fill" style="width:${u / mx * 100}%;background:#f472b6;border-radius:4px 0 0 4px"></div><div class="bar-fill" style="width:${mo / mx * 100}%;background:#60a5fa;border-radius:0 4px 4px 0"></div></div><div class="bar-num">更${u}・モ${mo}</div></div>`).join('')}
+    </div>
+  </main>`;
+}
+
+/* ---------- 設定 ---------- */
+function viewSettings(){
+  const S = DB.settings;
+  const tests = DB.children.filter(c => c.test).length;
+  return header('設定・バックアップ') + `<main>
+    <div class="card"><h2>💾 バックアップ・復元</h2>
+      <p class="muted small">前回の書き出し：${S.lastBackupAt ? new Date(S.lastBackupAt).toLocaleString('ja-JP') : 'まだありません'}</p>
+      <button class="btn block" data-act="exportBackup">バックアップを書き出す</button>
+      <p class="muted small">iPhoneでは共有画面が開くので「"ファイル"に保存」を選んでください。機種変更や故障に備え、週1回程度をおすすめします。</p>
+      <label class="btn block sec" style="margin-top:6px">バックアップから復元…<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+      <button class="btn block ghost" style="margin-top:8px" data-act="showSnaps">端末内の自動バックアップ（直近7日分）</button>
+    </div>
+    <div class="card"><h2>📥 データの取り込み</h2>
+      <label class="btn block sec">Excel・CSVから一括登録…<input type="file" id="xlsFile" accept=".xlsx,.xls,.csv" hidden></label>
+      <button class="btn block ghost" style="margin-top:8px" data-act="xlsTemplate">登録用テンプレートをダウンロード</button>
+      <button class="btn block ghost" style="margin-top:8px" data-act="legacyScan">以前のアプリのデータを探す</button>
+      <p class="muted small">一括登録は新規登録のみで、既存の児童は上書きしません。1件でも不備があれば全件中止します。</p>
+    </div>
+    <div class="card"><h2>📤 出力</h2>
+      <button class="btn block ghost" data-act="exportCSV">利用者一覧をCSV出力</button>
+      <button class="btn block ghost" style="margin-top:8px" data-act="exportXlsx">利用者一覧をExcel出力</button>
+    </div>
+    <div class="card"><h2>👤 記録者・ロック</h2>
+      <label class="f"><span>記録者名（記録時の初期値）</span><input type="text" id="author" value="${esc(S.author)}"></label>
+      <button class="btn sm sec" data-act="saveAuthor">記録者名を保存</button>
+      <div style="margin-top:14px"><b>パスコードロック</b>：${S.pinHash ? '<span style="color:var(--green-t)">設定済み</span>' : '<span class="muted">未設定</span>'}</div>
+      <p class="muted small">アプリを開くとき・5分以上離れたときにパスコードを求めます。</p>
+      <div class="row"><button class="btn sm" data-act="setPin">${S.pinHash ? 'パスコードを変更' : 'パスコードを設定'}</button>${S.pinHash ? '<button class="btn sm danger" data-act="clearPin">解除</button>' : ''}</div>
+    </div>
+    <div class="card"><h2>🧪 テスト用データ</h2>
+      <p class="muted small">操作を試すための架空の児童です。本番の児童とは区別され、まとめて削除できます。</p>
+      <div class="row"><button class="btn sm sec" data-act="addDemo">架空データを追加</button>${tests ? `<button class="btn sm danger" data-act="removeDemo">架空データ${tests}件を削除</button>` : ''}</div>
+    </div>
+    <div class="card"><h2>📱 iPhoneのホーム画面に追加</h2>
+      <p class="small">データ消失を防ぐため、<b>Safariで開いて</b>「共有」ボタン →「ホーム画面に追加」を選び、ホーム画面のアイコンから使ってください。（Claudeアプリ内の画面ではなく、Safariで開いたURLから追加します）</p>
+    </div>
+    <div class="card"><h2>🔒 データの保存場所</h2>
+      <p class="small">児童情報・記録は<b>この端末のブラウザ内</b>にだけ保存され、外部のサーバーやAIには送信されません。他の端末とは同期しないため、バックアップファイルで移してください。</p>
+      <p class="small">保存の保護：<b id="persistState">確認中…</b></p>
+      <p class="muted small">登録児童：${DB.children.length}名（在籍${active().length}名）／記録：${DB.children.reduce((s,c)=>s+c.records.length,0)}件｜v${APP_VER}</p>
+    </div>
+  </main>`;
+}
+
+/* ---------- シート（下から出る入力画面） ---------- */
+function openSheet(title, body, onMount){
+  closeSheet();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'sheet';
+  bg.innerHTML = `<div class="sheet" role="dialog"><div class="sh-hd"><h3>${esc(title)}</h3><button class="btn sm ghost" data-act="closeSheet">閉じる</button></div>${body}</div>`;
+  bg.addEventListener('click', e => { if(e.target === bg) closeSheet(); });
+  document.body.appendChild(bg);
+  document.body.style.overflow = 'hidden';
+  if(onMount) onMount(bg);
+}
+function closeSheet(){ const s = $('#sheet'); if(s){ s.remove(); document.body.style.overflow = ''; } }
+function toast(msg){ const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+function fv(root, name){ const el = root.querySelector(`[name="${name}"]`); return el ? el.value.trim() : ''; }
+function inp(label, name, val, type = 'text', extra = ''){ return `<label class="f"><span>${label}</span><input type="${type}" name="${name}" value="${esc(val)}" ${extra}></label>`; }
+function ta(label, name, val, rows = 3){ return `<label class="f"><span>${label}</span><textarea name="${name}" rows="${rows}">${esc(val)}</textarea></label>`; }
+function sel(label, name, val, opts){ return `<label class="f"><span>${label}</span><select name="${name}">${opts.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`; }).join('')}</select></label>`; }
+
+/* 確認ダイアログ（ブラウザ標準のconfirm/promptを使わない） */
+function ask(msg, okLabel = 'はい', danger = false, withInput = false){
+  return new Promise(res => {
+    const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.style.zIndex = 70; bg.style.alignItems = 'center';
+    bg.innerHTML = `<div class="sheet" style="border-radius:16px;max-width:420px;margin:16px"><p style="white-space:pre-wrap;margin-top:4px">${esc(msg)}</p>${withInput ? '<input type="password" inputmode="numeric" id="askIn" autocomplete="off" style="margin-bottom:12px">' : ''}<div class="row"><button class="btn ghost" style="flex:1" id="askNo">キャンセル</button><button class="btn ${danger ? 'danger' : ''}" style="flex:1" id="askOk">${esc(okLabel)}</button></div></div>`;
+    document.body.appendChild(bg);
+    const done = v => { bg.remove(); res(v); };
+    bg.querySelector('#askNo').onclick = () => done(withInput ? null : false);
+    bg.querySelector('#askOk').onclick = () => done(withInput ? bg.querySelector('#askIn').value : true);
+    if(withInput) setTimeout(() => bg.querySelector('#askIn').focus(), 50);
+  });
+}
+const askPin = msg => ask(msg, 'OK', false, true);
+
+/* 児童の登録・編集 */
+function childForm(c, isNew){
+  const g = c.guardian, s = c.school, ce = c.cert, md = c.medical;
+  const svcRows = (c.services.length ? c.services : []).map((sv, i) => svcRow(sv, i)).join('');
+  openSheet(isNew ? '児童を登録' : '基本情報を編集', `
+    <div class="sec-title">基本情報</div>
+    ${inp('児童氏名（必須）', 'name', c.name)}
+    ${inp('ふりがな', 'kana', c.kana)}
+    ${inp('生年月日', 'birth', c.birth, 'date')}
+    <div class="muted small" id="ageprev" style="margin:-4px 0 10px"></div>
+    ${sel('学年（通常は自動）', 'gradeOverride', c.gradeOverride, [['', '自動計算'], ...GRADES.map(x => [x, x + '（手動）'])])}
+    ${inp('住所', 'address', c.address)}
+    ${inp('市町村', 'city', c.city, 'text', 'list="citylist"')}
+    <datalist id="citylist">${['甲府市','甲斐市','中央市','昭和町','笛吹市','山梨市','南アルプス市','韮崎市','北杜市','甲州市'].map(x => `<option value="${x}">`).join('')}</datalist>
+    ${inp('利用開始日', 'startDate', c.startDate, 'date')}
+    ${ta('備考', 'note', c.note, 2)}
+
+    <div class="sec-title">更新・モニタリング（定期設定）</div>
+    <div class="muted small" style="margin-bottom:6px">モニタリング月（複数選択可）</div>
+    <div class="months" id="monpick">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m => `<button type="button" data-m="${m}" class="${c.monMonths.includes(m)?'on':''}">${m}月</button>`).join('')}</div>
+    <div style="margin-top:10px">${sel('更新月', 'updMonth', c.updMonth, [['', 'なし'], ...[1,2,3,4,5,6,7,8,9,10,11,12].map(m => [m, m + '月'])])}</div>
+    <div class="muted small">新規の毎月モニタリングなど年ごとの例外は、個別ページの月を押して変更できます。</div>
+
+    <div class="sec-title">受給者証</div>
+    ${inp('受給者証番号', 'cert.number', ce.number)}
+    ${inp('発行市町村', 'cert.city', ce.city)}
+    <div class="grid2">${inp('支給決定開始日', 'cert.start', ce.start, 'date')}${inp('支給決定終了日', 'cert.end', ce.end, 'date')}</div>
+    ${inp('相談支援の有効期間', 'cert.period', ce.period)}
+    ${inp('支給量', 'cert.amount', ce.amount)}
+    ${ta('特記事項', 'cert.note', ce.note, 2)}
+
+    <div class="sec-title">利用サービス・事業所（複数可）</div>
+    <div id="svcs">${svcRows}</div>
+    <button type="button" class="btn sm sec" data-act="addSvc">＋ 事業所を追加</button>
+    <datalist id="officelist">${SAME_CORP.map(x => `<option value="${x}">`).join('')}${[...new Set(DB.children.flatMap(k => k.services.map(v => v.office)).filter(o => o && !SAME_CORP.includes(o)))].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+
+    <details class="more"><summary>保護者情報</summary>
+      ${inp('保護者氏名', 'g.name', g.name)}${inp('続柄', 'g.relation', g.relation)}${inp('電話番号', 'g.phone', g.phone, 'tel')}
+      ${inp('連絡方法', 'g.contact', g.contact, 'text', 'placeholder="LINE・電話 など"')}${ta('家庭状況', 'g.family', g.family, 2)}${ta('保護者の希望', 'g.wish', g.wish, 2)}${ta('その他特記事項', 'g.other', g.other, 2)}
+    </details>
+    <details class="more"><summary>学校・園情報</summary>
+      ${inp('学校・幼稚園・保育園名', 's.name', s.name)}${inp('学年・クラス', 's.klass', s.klass)}
+      ${sel('通常級・支援級', 's.classType', s.classType, ['', '通常級', '支援級（知的）', '支援級（情緒）', '通級', 'その他'])}
+      ${inp('交流級', 's.exchange', s.exchange)}${inp('担任', 's.teacher', s.teacher)}${inp('連絡先', 's.contact', s.contact)}${ta('学校・園での配慮事項', 's.care', s.care, 2)}
+    </details>
+    <details class="more"><summary>医療・発達情報（機微情報）</summary>
+      ${inp('診断名', 'md.diagnosis', md.diagnosis)}${inp('療育手帳', 'md.ryoiku', md.ryoiku)}${inp('障害者手帳', 'md.techo', md.techo)}
+      ${inp('医療機関', 'md.hospital', md.hospital)}${ta('服薬情報', 'md.meds', md.meds, 2)}${ta('発達特性', 'md.traits', md.traits, 2)}${ta('支援上の注意事項', 'md.caution', md.caution, 2)}
+    </details>
+    <div style="margin-top:16px"><button class="btn block" data-act="saveChild" data-id="${c.id}" data-new="${isNew?1:''}">保存する</button></div>
+  `, root => {
+    const upd = () => { const b = fv(root, 'birth'); root.querySelector('#ageprev').textContent = b ? `→ ${ageText(b)}／${calcGrade(b)}` : ''; };
+    root.querySelector('[name=birth]').addEventListener('change', upd); upd();
+    root.querySelector('#monpick').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if(b) b.classList.toggle('on'); });
+  });
+  formDraft = c;
+}
+let formDraft = null;
+function svcRow(sv = {}, i){
+  return `<div class="svc-box" data-svc>
+    ${sel('サービス種別', 'sv.type', sv.type || '放課後等デイサービス', SVC_TYPES)}
+    ${inp('利用事業所名', 'sv.office', sv.office || '', 'text', 'list="officelist"')}
+    <div class="grid2">${inp('利用曜日', 'sv.days', sv.days || '')}${inp('利用日数', 'sv.dayCount', sv.dayCount || '')}</div>
+    <div class="grid2">${inp('支給決定日数', 'sv.approvedDays', sv.approvedDays || '')}${inp('事業所担当者', 'sv.staff', sv.staff || '')}</div>
+    ${inp('連絡先', 'sv.contact', sv.contact || '')}
+    <button type="button" class="btn sm danger" data-act="rmSvc">この事業所を外す</button>
+  </div>`;
+}
+async function saveChildForm(id, isNew){
+  const root = $('#sheet'); const name = fv(root, 'name');
+  if(!name){ toast('児童氏名を入力してください'); return; }
+  const birth = fv(root, 'birth');
+  const dup = DB.children.find(k => k.id !== id && k.name.replace(/\s/g,'') === name.replace(/\s/g,'') && (!birth || !k.birth || k.birth === birth));
+  if(dup && !await ask(`「${dup.name}」は既に登録されています。同じ児童ではありませんか？\nこのまま保存しますか？`, '保存する')) return;
+  let c = isNew ? formDraft : getChild(id);
+  Object.assign(c, { name, kana: fv(root,'kana'), birth, gradeOverride: fv(root,'gradeOverride'), address: fv(root,'address'), city: fv(root,'city'), startDate: fv(root,'startDate'), note: fv(root,'note') });
+  c.monMonths = [...root.querySelectorAll('#monpick button.on')].map(b => +b.dataset.m);
+  c.updMonth = fv(root, 'updMonth') ? +fv(root, 'updMonth') : '';
+  for(const k of Object.keys(c.cert)) c.cert[k] = fv(root, 'cert.' + k);
+  for(const k of Object.keys(c.guardian)) c.guardian[k] = fv(root, 'g.' + k);
+  for(const k of Object.keys(c.school)) c.school[k] = fv(root, 's.' + k);
+  for(const k of Object.keys(c.medical)) c.medical[k] = fv(root, 'md.' + k);
+  c.services = [...root.querySelectorAll('[data-svc]')].map(b => ({ type: fv(b,'sv.type'), office: fv(b,'sv.office'), days: fv(b,'sv.days'), dayCount: fv(b,'sv.dayCount'), approvedDays: fv(b,'sv.approvedDays'), staff: fv(b,'sv.staff'), contact: fv(b,'sv.contact') })).filter(s => s.office || s.type);
+  c.updatedAt = new Date().toISOString();
+  if(isNew) DB.children.push(c);
+  save(); closeSheet();
+  UI.childId = c.id; render(); toast('保存しました');
+}
+
+/* 支援経過記録の入力 */
+function recordForm(c, r){
+  const isNew = !r;
+  const d = nowDate();
+  r = r || { id: uid(), date: ymd(d), time: hm(d), author: DB.settings.author, category: '電話', partner:'', place:'', consult:'', support:'', result:'', next:'', check:'' };
+  const hasMore = r.partner || r.place || r.result || r.check;
+  openSheet(`${c.name}　${isNew ? '支援経過を記録' : '記録を編集'}`, `
+    <div class="grid2">${inp('記録日', 'date', r.date, 'date')}${inp('時間', 'time', r.time, 'time')}</div>
+    <div class="grid2">${sel('対応区分', 'category', r.category, RECORD_CATS)}${inp('記録者', 'author', r.author)}</div>
+    ${ta('相談内容', 'consult', r.consult, 4)}
+    ${ta('支援内容', 'support', r.support, 4)}
+    ${ta('今後の対応', 'next', r.next, 2)}
+    <details class="more" ${hasMore?'open':''}><summary>詳細項目（対応相手・場所・結果・次回確認）</summary>
+      <div class="grid2">${inp('対応相手', 'partner', r.partner, 'text', 'placeholder="母・担任 など"')}${inp('対応場所', 'place', r.place)}</div>
+      ${ta('対応結果', 'result', r.result, 2)}
+      ${ta('次回確認事項', 'check', r.check, 2)}
+      <p class="muted small">添付資料は今後の段階で対応予定です。</p>
+    </details>
+    ${!isNew && r.history && r.history.length ? `<details class="more"><summary>変更履歴（${r.history.length}件）</summary>${r.history.slice().reverse().map(h => `<div class="rec"><div class="muted small">${new Date(h.at).toLocaleString('ja-JP')} に変更される前の内容</div><div class="body small">${esc([h.data.date + ' ' + (h.data.time||''), h.data.category, h.data.consult, h.data.support, h.data.next].filter(Boolean).join('\n'))}</div></div>`).join('')}</details>` : ''}
+    <div style="margin-top:16px" class="row"><button class="btn" style="flex:1" data-act="saveRecord" data-cid="${c.id}" data-id="${r.id}" data-new="${isNew?1:''}">保存する</button>
+    ${!isNew ? `<button class="btn danger" data-act="deleteRecord" data-cid="${c.id}" data-id="${r.id}">削除</button>` : ''}</div>
+  `);
+}
+function saveRecordForm(cid, rid, isNew){
+  const root = $('#sheet'); const c = getChild(cid);
+  const data = { date: fv(root,'date'), time: fv(root,'time'), author: fv(root,'author'), category: fv(root,'category'), partner: fv(root,'partner'), place: fv(root,'place'), consult: fv(root,'consult'), support: fv(root,'support'), result: fv(root,'result'), next: fv(root,'next'), check: fv(root,'check') };
+  if(!data.date){ toast('記録日を入力してください'); return; }
+  if(!data.consult && !data.support && !data.next && !data.result){ toast('内容を入力してください'); return; }
+  const nowIso = new Date().toISOString();
+  if(isNew){ c.records.push(Object.assign({ id: rid, createdAt: nowIso, updatedAt: nowIso, history: [] }, data)); }
+  else {
+    const r = c.records.find(x => x.id === rid);
+    const prev = {}; Object.keys(data).forEach(k => prev[k] = r[k]);
+    const changed = Object.keys(data).some(k => (r[k]||'') !== data[k]);
+    if(changed){ r.history = r.history || []; r.history.push({ at: nowIso, data: prev }); Object.assign(r, data); r.updatedAt = nowIso; }
+  }
+  c.updatedAt = nowIso; save(); closeSheet(); rerender(); toast('記録を保存しました');
+}
+
+/* 月のマス（区分・対応状況） */
+function cellSheet(c, y, m){
+  const p = planFor(c, y); const t = p[m] || '';
+  const st = statusOf(c, y, m);
+  openSheet(`${c.name}　${y}年${m}月`, `
+    <div class="sec-title">区分</div>
+    <div class="chips" id="tpick">${[['', 'なし'], ['M', 'モニタリング'], ['U', '更新'], ['MU', 'モニタリング＋更新']].map(([v, l]) => `<button type="button" class="chip ${t===v?'on':''}" data-v="${v}">${l}</button>`).join('')}</div>
+    <p class="muted small">区分を変えると、${y}年はこの児童だけ個別の予定になります（定期設定は変わりません）。</p>
+    <div class="sec-title">対応状況</div>
+    <div class="chips" id="spick">${STATUSES.map(s => `<button type="button" class="chip ${st===s?'on':''}" data-v="${s}">${s}</button>`).join('')}</div>
+    <div style="margin-top:16px"><button class="btn block" data-act="saveCell" data-id="${c.id}" data-y="${y}" data-m="${m}">保存する</button></div>
+  `, root => {
+    root.querySelectorAll('#tpick,#spick').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('.chip'); if(!b) return; g.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); }));
+  });
+}
+function saveCell(id, y, m){
+  const c = getChild(id); const root = $('#sheet');
+  const t = root.querySelector('#tpick .chip.on')?.dataset.v ?? '';
+  const st = root.querySelector('#spick .chip.on')?.dataset.v ?? '未対応';
+  const cur = planFor(c, y);
+  if((cur[m] || '') !== t){
+    const np = Object.assign({}, cur); if(t) np[m] = t; else delete np[m];
+    c.plans = c.plans || {}; c.plans[y] = np;
+  }
+  c.statuses = c.statuses || {};
+  if(st === '未対応') delete c.statuses[ymKey(y, m)]; else c.statuses[ymKey(y, m)] = st;
+  c.updatedAt = new Date().toISOString(); save(); closeSheet(); rerender();
+}
+
+/* ---------- バックアップ ---------- */
+function stamp(){ const d = nowDate(); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`; }
+async function shareOrDownload(blob, filename){
+  const file = new File([blob], filename, { type: blob.type });
+  if(navigator.canShare && navigator.canShare({ files: [file] }) && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)){
+    try { await navigator.share({ files: [file], title: filename }); return true; } catch(e){ if(e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  return true;
+}
+async function exportBackup(){
+  await flush();
+  const blob = new Blob([JSON.stringify(DB, null, 1)], { type: 'application/json' });
+  const ok = await shareOrDownload(blob, `lifepose-backup-${stamp()}.json`);
+  if(ok){ DB.settings.lastBackupAt = new Date().toISOString(); save(); rerender(); toast('バックアップを書き出しました'); }
+}
+function validateBackup(d){
+  if(!d || typeof d !== 'object') return 'ファイルの形式が正しくありません';
+  if(d.app !== 'lifepose' || !Array.isArray(d.children)) return 'ライフポースのバックアップファイルではありません';
+  for(const [i, c] of d.children.entries()){ if(!c.id || typeof c.name !== 'string') return `${i+1}件目の児童データが壊れています`; if(c.records && !Array.isArray(c.records)) return `${c.name} の記録データが壊れています`; }
+  return '';
+}
+function restorePreview(d, sourceLabel){
+  const err = validateBackup(d);
+  if(err){ openSheet('復元できません', `<div class="errmsg">${esc(err)}</div>`); return; }
+  const recs = d.children.reduce((s, c) => s + (c.records||[]).length, 0);
+  const curRecs = DB.children.reduce((s, c) => s + c.records.length, 0);
+  openSheet('復元の確認', `
+    <p>${esc(sourceLabel)}</p>
+    <table class="prev-tbl"><tr><th></th><th>現在</th><th>復元後</th></tr>
+      <tr><td>児童</td><td>${DB.children.length}名</td><td>${d.children.length}名</td></tr>
+      <tr><td>支援経過記録</td><td>${curRecs}件</td><td>${recs}件</td></tr>
+      <tr><td>保存日時</td><td>—</td><td>${d.savedAt ? new Date(d.savedAt).toLocaleString('ja-JP') : '不明'}</td></tr></table>
+    <div class="errmsg">現在のデータはすべて置き換わります。念のため、復元の直前に現在のデータを端末内へ自動保存します。</div>
+    <button class="btn block danger" data-act="doRestore">置き換えて復元する</button>
+  `);
+  pendingRestore = d;
+}
+let pendingRestore = null;
+async function doRestore(){
+  if(!pendingRestore) return;
+  await autoSnapshot(true);
+  const keepPin = DB.settings.pinHash;
+  DB = migrate(clone(pendingRestore));
+  if(!DB.settings.pinHash && keepPin) DB.settings.pinHash = keepPin;
+  pendingRestore = null; await flush(); closeSheet(); UI.childId = null; UI.tab = 'home'; render(); toast('復元しました');
+}
+async function showSnaps(){
+  const keys = (await idbKeys('snap')).sort().reverse();
+  openSheet('端末内の自動バックアップ', keys.length ? `<p class="muted small">1日1回、アプリを開いたときに自動保存されます（最新7件）。</p><div class="list">${keys.map(k => `<button class="item" data-act="snapRestore" data-k="${esc(k)}">${new Date(k).toLocaleString('ja-JP')}</button>`).join('')}</div>` : '<p class="muted">まだありません</p>');
+}
+
+/* ---------- CSV / Excel ---------- */
+function exportRows(){
+  return DB.children.map(c => ({
+    '氏名': c.name, 'ふりがな': c.kana, '生年月日': c.birth, '年齢': ageText(c.birth), '学年': gradeOf(c), '市町村': c.city,
+    '学校・園': c.school.name, '利用サービス': [...new Set(c.services.map(s => s.type))].join('、'), '利用事業所': c.services.map(s => s.office).filter(Boolean).join('、'),
+    '更新月': c.updMonth || '', 'モニタリング月': c.monMonths.join('・'), '受給者証有効期限': c.cert.end, '在籍状況': c.status, '利用終了日': c.endDate,
+    '保護者氏名': c.guardian.name, '電話番号': c.guardian.phone, '利用開始日': c.startDate, '備考': c.note,
+  }));
+}
+function toCSV(rows){
+  if(!rows.length) return '';
+  const h = Object.keys(rows[0]);
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return [h.map(q).join(','), ...rows.map(r => h.map(k => q(r[k])).join(','))].join('\r\n');
+}
+function exportCSV(){
+  const csv = '﻿' + toCSV(exportRows());
+  shareOrDownload(new Blob([csv], { type: 'text/csv' }), `利用者一覧-${stamp()}.csv`);
+}
+let xlsxLoading = null;
+function loadXLSX(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(xlsxLoading) return xlsxLoading;
+  xlsxLoading = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => res(window.XLSX); s.onerror = () => { xlsxLoading = null; rej(new Error('Excel機能を読み込めませんでした（通信環境を確認するか、CSVをご利用ください）')); };
+    document.head.appendChild(s);
+  });
+  return xlsxLoading;
+}
+async function exportXlsx(){
+  try { const X = await loadXLSX(); const ws = X.utils.json_to_sheet(exportRows()); const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '利用者一覧');
+    const out = X.write(wb, { type: 'array', bookType: 'xlsx' });
+    shareOrDownload(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `利用者一覧-${stamp()}.xlsx`);
+  } catch(e){ toast(e.message); }
+}
+const TEMPLATE_HEAD = ['氏名','ふりがな','生年月日','市町村','学校・園','利用サービス','利用事業所','モニタリング月','更新月','受給者証有効期限','利用開始日','保護者氏名','電話番号','備考'];
+async function xlsTemplate(){
+  const sample = ['山梨 たろう','やまなし たろう','2019/05/01','甲府市','〇〇小学校','放課後等デイサービス','ライフぷらす、〇〇教室','6・12','6','2027/05/31','2024/04/01','山梨 花子','090-0000-0000','（この行は見本です。消してから入力してください）'];
+  try { const X = await loadXLSX(); const ws = X.utils.aoa_to_sheet([TEMPLATE_HEAD, sample]); ws['!cols'] = TEMPLATE_HEAD.map(() => ({ wch: 16 })); const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, '登録用');
+    const out = X.write(wb, { type: 'array', bookType: 'xlsx' });
+    shareOrDownload(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'ライフポース_児童登録テンプレート.xlsx');
+  } catch(e){
+    const csv = '﻿' + [TEMPLATE_HEAD.join(','), sample.map(v => /[,]/.test(v) ? `"${v}"` : v).join(',')].join('\r\n');
+    shareOrDownload(new Blob([csv], { type: 'text/csv' }), 'ライフポース_児童登録テンプレート.csv');
+  }
+}
+function parseCSV(text){
+  const rows = []; let row = [], f = '', q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if(q){ if(ch === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += ch; }
+    else if(ch === '"') q = true;
+    else if(ch === ','){ row.push(f); f = ''; }
+    else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && text[i+1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if(f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+const COLS = {
+  name:['氏名','児童氏名','名前','児童名'], kana:['ふりがな','フリガナ','かな'], birth:['生年月日','誕生日'], city:['市町村','居住市町村'],
+  school:['学校・園','学校','所属','所属先','学校・幼稚園・保育園'], svc:['利用サービス','サービス','サービス種別'], office:['利用事業所','事業所','利用事業所名'],
+  mon:['モニタリング月','モニタリング','モニ月'], upd:['更新月','更新'], certEnd:['受給者証有効期限','支給決定終了日','有効期限','受給者証期限'],
+  start:['利用開始日','開始日'], gname:['保護者氏名','保護者'], phone:['電話番号','電話','連絡先'], note:['備考','メモ']
+};
+function svcFromText(t){
+  const s = String(t || ''); const out = [];
+  if(/児童発達|児発/.test(s)) out.push('児童発達支援');
+  if(/放課後|放デイ|放ディ/.test(s)) out.push('放課後等デイサービス');
+  if(/保育所等訪問|保訪/.test(s)) out.push('保育所等訪問支援');
+  return out;
+}
+function importRows(aoa){
+  // 見出し行を探す（最初の10行で「氏名」を含む行）
+  let hi = aoa.findIndex((r, i) => i < 10 && r.some(v => COLS.name.includes(String(v).trim())));
+  if(hi < 0) return { errors: ['見出し行（「氏名」列）が見つかりません。テンプレートを使ってください。'], items: [] };
+  const head = aoa[hi].map(v => String(v ?? '').trim());
+  const idx = {}; for(const [k, names] of Object.entries(COLS)) idx[k] = head.findIndex(h => names.includes(h));
+  const get = (r, k) => idx[k] >= 0 ? r[idx[k]] : '';
+  const errors = [], items = [], seen = new Set();
+  for(let i = hi + 1; i < aoa.length; i++){
+    const r = aoa[i]; const line = i + 1;
+    if(!r || r.every(v => String(v ?? '').trim() === '')) continue;
+    const name = String(get(r, 'name') ?? '').trim();
+    if(String(get(r, 'note')).includes('見本')) continue;
+    if(!name){ errors.push(`${line}行目：氏名が空です`); continue; }
+    const c = newChild(); c.name = name; c.kana = String(get(r, 'kana') ?? '').trim();
+    const b = parseDateLoose(get(r, 'birth')); if(b === null) errors.push(`${line}行目（${name}）：生年月日「${get(r,'birth')}」を日付として読めません`); else c.birth = b;
+    const ce = parseDateLoose(get(r, 'certEnd')); if(ce === null) errors.push(`${line}行目（${name}）：受給者証有効期限「${get(r,'certEnd')}」を日付として読めません`); else c.cert.end = ce;
+    const st = parseDateLoose(get(r, 'start')); if(st === null) errors.push(`${line}行目（${name}）：利用開始日「${get(r,'start')}」を日付として読めません`); else c.startDate = st;
+    const mm = parseMonths(get(r, 'mon')); if(mm === null) errors.push(`${line}行目（${name}）：モニタリング月「${get(r,'mon')}」が1〜12月として読めません`); else c.monMonths = mm;
+    const um = parseMonths(get(r, 'upd')); if(um === null || (um && um.length > 1)) errors.push(`${line}行目（${name}）：更新月「${get(r,'upd')}」は1つの月（1〜12）で入力してください`); else c.updMonth = um.length ? um[0] : '';
+    c.city = String(get(r, 'city') ?? '').trim(); c.school.name = String(get(r, 'school') ?? '').trim();
+    c.guardian.name = String(get(r, 'gname') ?? '').trim(); c.guardian.phone = String(get(r, 'phone') ?? '').trim(); c.note = String(get(r, 'note') ?? '').trim();
+    const types = svcFromText(get(r, 'svc'));
+    const offices = String(get(r, 'office') ?? '').split(/[、,，\/／・\n]/).map(s => s.trim()).filter(Boolean);
+    if(offices.length) c.services = offices.map(o => ({ type: types[0] || 'その他', office: o, days:'', dayCount:'', approvedDays:'', staff:'', contact:'' }));
+    else c.services = types.map(t => ({ type: t, office:'', days:'', dayCount:'', approvedDays:'', staff:'', contact:'' }));
+    const key = name.replace(/\s/g, '') + '|' + (c.birth || '');
+    if(seen.has(key)) errors.push(`${line}行目（${name}）：ファイル内で重複しています`);
+    seen.add(key);
+    const ex = DB.children.find(k => k.name.replace(/\s/g, '') === name.replace(/\s/g, '') && (!c.birth || !k.birth || k.birth === c.birth));
+    if(ex) errors.push(`${line}行目（${name}）：すでに登録済みです（重複登録防止）`);
+    items.push(c);
+  }
+  if(!items.length && !errors.length) errors.push('登録する行がありません');
+  return { errors, items };
+}
+let pendingImport = null;
+async function handleImportFile(file){
+  try {
+    let aoa;
+    if(/\.csv$/i.test(file.name)){
+      const buf = await file.arrayBuffer();
+      let text = new TextDecoder('utf-8').decode(buf);
+      if(text.includes(String.fromCharCode(0xFFFD))){ try { text = new TextDecoder('shift_jis').decode(buf); } catch(e){} }
+      aoa = parseCSV(text.replace(/^﻿/, ''));
+    } else {
+      const X = await loadXLSX(); const wb = X.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+      aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
+    }
+    const { errors, items } = importRows(aoa);
+    if(errors.length){
+      openSheet('取り込みを中止しました', `<div class="errmsg">不備が${errors.length}件あるため、全件の取り込みを中止しました。ファイルを直してから、もう一度お試しください。\n\n${esc(errors.join('\n'))}</div>`);
+      return;
+    }
+    pendingImport = items;
+    openSheet(`取り込み内容の確認（${items.length}名）`, `
+      <div class="okmsg">不備はありません。内容を確認して「登録する」を押してください。</div>
+      <div style="overflow:auto"><table class="prev-tbl"><tr><th>氏名</th><th>生年月日</th><th>年齢・学年</th><th>市町村</th><th>事業所</th><th>モニ月</th><th>更新月</th></tr>
+      ${items.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.birth)}</td><td>${esc(ageText(c.birth))} ${esc(calcGrade(c.birth))}</td><td>${esc(c.city)}</td><td>${esc(c.services.map(s => s.office || s.type).join('、'))}</td><td>${esc(c.monMonths.join('・'))}</td><td>${esc(c.updMonth)}</td></tr>`).join('')}</table></div>
+      <button class="btn block" style="margin-top:14px" data-act="doImport">${items.length}名を登録する</button>`);
+  } catch(e){ openSheet('読み込めませんでした', `<div class="errmsg">${esc(e.message)}</div>`); }
+}
+
+/* 以前のアプリ（同じURLのブラウザ保存領域）からの取り込み */
+function legacyScan(){
+  const found = [];
+  const nameKeys = ['name','氏名','childName','名前','児童名','fullName'];
+  const pick = (o, pats) => { for(const k of Object.keys(o)){ if(pats.some(p => p.test(k))) return o[k]; } return undefined; };
+  const walk = (v, depth) => {
+    if(depth > 3 || !v) return;
+    if(Array.isArray(v)){
+      if(v.length && v.every(x => x && typeof x === 'object' && !Array.isArray(x)) && v.some(x => nameKeys.some(k => typeof x[k] === 'string'))) found.push(v);
+      else v.forEach(x => walk(x, depth+1));
+    } else if(typeof v === 'object') Object.values(v).forEach(x => walk(x, depth+1));
+  };
+  try { for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('lifepose')) continue; try { walk(JSON.parse(localStorage.getItem(k)), 0); } catch(e){} } } catch(e){}
+  const items = [];
+  found.forEach(arr => arr.forEach(o => {
+    const name = String(nameKeys.map(k => o[k]).find(v => typeof v === 'string') || '').trim(); if(!name) return;
+    const c = newChild(); c.name = name;
+    const kana = pick(o, [/kana/i, /ふりがな|フリガナ/]); if(typeof kana === 'string') c.kana = kana;
+    const b = parseDateLoose(pick(o, [/birth/i, /生年月日/])); if(b) c.birth = b;
+    const toMonths = v => parseMonths(Array.isArray(v) ? v.join(',') : v) || [];
+    const mm = toMonths(pick(o, [/monitor/i, /モニタリング/, /^mon/i])); c.monMonths = mm;
+    const um = toMonths(pick(o, [/update|renew|koshin/i, /更新/])); if(um.length) c.updMonth = um[0];
+    const notes = [];
+    const note = pick(o, [/note|memo|remark|biko/i, /備考|メモ/]); if(typeof note === 'string' && note) notes.push(note);
+    if(um.length > 1) notes.push('以前のアプリの更新月：' + um.join('・') + '月');
+    if(typeof o.staff === 'string' && o.staff.trim()) notes.push('担当：' + o.staff.trim());
+    c.note = notes.join('\n');
+    if(DB.children.some(k => k.name.replace(/\s/g,'') === name.replace(/\s/g,''))) return;
+    if(items.some(k => k.name.replace(/\s/g,'') === name.replace(/\s/g,''))){
+      // 同名が月別に分かれている場合は月をまとめる
+      const k = items.find(k => k.name.replace(/\s/g,'') === name.replace(/\s/g,''));
+      k.monMonths = [...new Set([...k.monMonths, ...c.monMonths])].sort((a,b)=>a-b); if(!k.updMonth) k.updMonth = c.updMonth; return;
+    }
+    items.push(c);
+  }));
+  if(!items.length){
+    openSheet('以前のデータ', `<p>この端末・このURLでは、取り込める以前のアプリのデータは見つかりませんでした。</p><p class="muted small">以前のアプリと同じURL（同じブラウザ）で開いた場合のみ見つけられます。見つからない場合は、Excelの一覧から一括登録してください。</p>`);
+    return;
+  }
+  pendingImport = items;
+  openSheet(`以前のデータが見つかりました（${items.length}名）`, `
+    <p class="small">氏名・モニタリング月・更新月・備考などを読み取りました。内容を確認してください（元のデータは消えません）。</p>
+    <div style="overflow:auto"><table class="prev-tbl"><tr><th>氏名</th><th>モニ月</th><th>更新月</th><th>備考</th></tr>
+    ${items.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.monMonths.join('・'))}</td><td>${esc(c.updMonth)}</td><td>${esc(c.note.slice(0, 30))}</td></tr>`).join('')}</table></div>
+    <button class="btn block" style="margin-top:14px" data-act="doImport">${items.length}名を登録する</button>`);
+}
+
+/* ---------- 印刷 ---------- */
+function printRecords(c){
+  const recs = filteredChildRecords(c).slice().reverse();
+  const part = (l, v) => v ? `<div class="pl">${l}</div><div class="pb">${esc(v)}</div>` : '';
+  $('#print').innerHTML = `<h1>支援経過記録　${esc(c.name)}</h1>
+    <div>${esc([c.kana, c.birth ? '生年月日 ' + jpDate(c.birth) : '', ageText(c.birth), gradeOf(c)].filter(Boolean).join('　'))}</div>
+    <div style="font-size:9pt;margin-bottom:8pt">相談支援事業所ライフポース　出力日 ${jpDate(todayStr())}${UI.childRec.cat ? '　区分：' + esc(UI.childRec.cat) : ''}</div>
+    ${recs.map(r => `<div class="pr"><b>${esc(jpDate(r.date))} ${esc(r.time||'')}</b>　対応区分：${esc(r.category)}　記録者：${esc(r.author)}${r.partner ? '　相手：' + esc(r.partner) : ''}${r.place ? '　場所：' + esc(r.place) : ''}
+      ${part('相談内容', r.consult)}${part('支援内容', r.support)}${part('対応結果', r.result)}${part('今後の対応', r.next)}${part('次回確認事項', r.check)}</div>`).join('') || '<p>記録はありません</p>'}`;
+  setTimeout(() => { try { window.print(); } catch(e){ toast('この画面では印刷できません。Safariで開いたアプリから印刷してください'); } }, 50);
+}
+
+/* ---------- テスト用の架空データ ---------- */
+function addDemo(){
+  const d = nowDate(); const y = d.getFullYear(), m = d.getMonth()+1;
+  const mk = (name, kana, birth, city, school, svcs, mon, upd, extra = {}) => {
+    const c = newChild(); Object.assign(c, { name, kana, birth, city, monMonths: mon, updMonth: upd, test: true, startDate: `${y-1}-04-01` });
+    c.school.name = school; c.services = svcs.map(([type, office]) => ({ type, office, days:'', dayCount:'', approvedDays:'', staff:'', contact:'' }));
+    c.guardian = Object.assign(c.guardian, { name: '（テスト保護者）', relation: '母', contact: 'LINE' });
+    c.cert.end = extra.certEnd || ''; Object.assign(c, extra.more || {});
+    c.createdAt = new Date(y - 1, m - 1, 1).toISOString();
+    for(let i = 1; i <= 12; i++){ let yy = y, mo = m - i; while(mo < 1){ mo += 12; yy--; } if(planFor(c, yy)[mo]) c.statuses[ymKey(yy, mo)] = '完了'; }
+    return c;
+  };
+  const mm = k => ((m - 1 + k + 12) % 12) + 1;
+  const kids = [
+    mk('テスト あおい', 'てすと あおい', `${y-4}-${pad(m)}-15`, '甲府市', 'ひまわり保育園', [['児童発達支援','発達支援教室ライフ']], [mm(0), mm(6)], mm(0)),
+    mk('テスト そうた', 'てすと そうた', `${y-8}-04-02`, '甲斐市', '〇〇小学校', [['放課後等デイサービス','ライフぷらす'], ['放課後等デイサービス','△△クラブ']], [mm(1), mm(7)], mm(1), { certEnd: ymd(new Date(y, m-1, d.getDate()+30)) }),
+    mk('テスト みお', 'てすと みお', `${y-11}-04-01`, '中央市', '□□小学校', [['放課後等デイサービス','ライフサニー']], [mm(-1), mm(5)], mm(-1)),
+    mk('テスト けんた', 'てすと けんた', `${y-6}-12-20`, '甲府市', 'さくら幼稚園', [['児童発達支援','ライフキッド'], ['保育所等訪問支援','ライフキッド']], [mm(0), mm(1), mm(2)], ''),
+    mk('テスト ゆい', 'てすと ゆい', `${y-14}-09-09`, '昭和町', '◇◇中学校', [['放課後等デイサービス','ライフワーカーズ']], [mm(3), mm(9)], mm(3)),
+  ];
+  { let yy = y, mo = m - 1; if(mo < 1){ mo = 12; yy--; } delete kids[2].statuses[ymKey(yy, mo)]; } // 1名だけ期限超過の例
+  kids[0].records.push({ id: uid(), date: todayStr(), time: '15:00', author: DB.settings.author, category: 'LINE', partner: '母', place: '', consult: '保護者より、最近の家庭での様子について相談あり。（架空の記録です）', support: '学校および利用事業所での様子を確認し、必要に応じて支援方法を共有することとした。', result: '', next: '次回の関係者会議にて各機関の様子を確認する。', check: '', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), history: [] });
+  DB.children.push(...kids); save(); rerender(); toast('架空データを5名追加しました');
+}
+
+/* ---------- パスコード ---------- */
+async function sha(s){
+  if(crypto.subtle){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('lifepose:' + s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  let h = 0; for(const ch of 'lifepose:' + s){ h = (h * 31 + ch.charCodeAt(0)) | 0; } return 'w' + h;
+}
+let locked = false, hiddenAt = 0;
+function showLock(){
+  if(!DB.settings.pinHash || locked) return;
+  locked = true;
+  const el = document.createElement('div'); el.className = 'lock'; el.id = 'lock';
+  el.innerHTML = `<div style="font-size:40px">🔒</div><b>ライフポース 業務管理</b><input type="password" inputmode="numeric" id="pinIn" placeholder="パスコード" autocomplete="off"><button class="btn" id="pinGo" style="min-width:160px">開く</button><div class="muted small" id="pinMsg"></div>`;
+  document.body.appendChild(el);
+  const go = async () => { const v = $('#pinIn').value; if(await sha(v) === DB.settings.pinHash){ el.remove(); locked = false; } else { $('#pinMsg').textContent = 'パスコードが違います'; $('#pinIn').value = ''; } };
+  $('#pinGo').onclick = go; $('#pinIn').addEventListener('keydown', e => { if(e.key === 'Enter') go(); });
+  setTimeout(() => $('#pinIn')?.focus(), 100);
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ hiddenAt = Date.now(); flush(); }
+  else if(hiddenAt && Date.now() - hiddenAt > 5*60*1000) showLock();
+});
+
+/* ---------- 操作の受付 ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = b.dataset.act, ds = b.dataset;
+  switch(a){
+    case 'tab': UI.tab = ds.v; UI.childId = null; if(ds.v === 'list') UI.list.preset = UI.list.preset || ''; render(); break;
+    case 'back': if(!UI.childId && UI.tab === 'stats') UI.tab = 'home'; UI.childId = null; render(); break;
+    case 'statsAll': UI.statsAll = !!ds.v; rerender(); break;
+    case 'openChild': closeSheet(); UI.childId = ds.id; UI.childRec = { q:'', cat:'' }; render(); break;
+    case 'preset': applyPreset(ds.v); render(); break;
+    case 'clearFilter': applyPreset(''); render(); break;
+    case 'lf': UI.list[ds.k] = ds.k === 'todo' ? !!ds.v : ds.v; if(ds.k !== 'todo') UI.list.preset = UI.list.preset === 'over' ? 'over' : UI.list.preset; rerender(); break;
+    case 'newChild': childForm(newChild(), true); break;
+    case 'editChild': childForm(clone(getChild(UI.childId)), false); break;
+    case 'addSvc': $('#svcs').insertAdjacentHTML('beforeend', svcRow({}, 0)); break;
+    case 'rmSvc': b.closest('[data-svc]').remove(); break;
+    case 'saveChild': saveChildForm(ds.id, !!ds.new); break;
+    case 'closeSheet': closeSheet(); break;
+    case 'newRecord': recordForm(getChild(UI.childId)); break;
+    case 'editRecord': { const c = getChild(ds.cid || UI.childId); recordForm(c, c.records.find(r => r.id === ds.id)); break; }
+    case 'saveRecord': saveRecordForm(ds.cid, ds.id, !!ds.new); break;
+    case 'deleteRecord': { const c = getChild(ds.cid); if(await ask('この記録を削除しますか？（元に戻せません）', '削除する', true)){ c.records = c.records.filter(r => r.id !== ds.id); save(); closeSheet(); rerender(); toast('削除しました'); } break; }
+    case 'pickChildForRecord': {
+      const kids = DB.children.slice().sort((x, y) => (x.status === y.status ? 0 : x.status === '在籍' ? -1 : 1) || (x.kana||x.name).localeCompare(y.kana||y.name, 'ja'));
+      openSheet('どの児童の記録ですか？', `<input type="search" id="pq" placeholder="氏名で絞り込み" style="margin-bottom:8px"><div class="list" id="plist">${kids.map(c => `<button class="item" data-act="recFor" data-id="${c.id}" data-n="${esc((c.name + c.kana).replace(/\s/g,''))}">${esc(c.name)} ${c.status !== '在籍' ? '<span class="tag end">利用終了</span>' : ''}</button>`).join('')}</div>`, root => {
+        root.querySelector('#pq').addEventListener('input', ev => { const v = ev.target.value.replace(/\s/g,''); root.querySelectorAll('#plist .item').forEach(it => it.style.display = it.dataset.n.includes(v) ? '' : 'none'); });
+      }); break;
+    }
+    case 'recFor': recordForm(getChild(ds.id)); break;
+    case 'yr': UI.year += +ds.v; rerender(); break;
+    case 'resetPlan': { const c = getChild(UI.childId); if(await ask(`${UI.year}年の個別の予定を消して、定期設定に戻しますか？`, '戻す')){ delete c.plans[UI.year]; save(); rerender(); } break; }
+    case 'cellOpen': cellSheet(getChild(ds.id), +ds.y, +ds.m); break;
+    case 'saveCell': saveCell(ds.id, +ds.y, +ds.m); break;
+    case 'endChild': {
+      const c = getChild(UI.childId);
+      openSheet('利用終了にする', `<p>${esc(c.name)} さんを利用終了にします。情報や記録は削除されず、あとから確認・追記できます。</p>${inp('利用終了日', 'endDate', todayStr(), 'date')}<button class="btn block" data-act="doEnd">利用終了にする</button>`); break;
+    }
+    case 'doEnd': { const c = getChild(UI.childId); c.status = '利用終了'; c.endDate = fv($('#sheet'), 'endDate'); save(); closeSheet(); rerender(); toast('利用終了にしました'); break; }
+    case 'reactivate': { const c = getChild(UI.childId); if(await ask('在籍中に戻しますか？', '戻す')){ c.status = '在籍'; save(); rerender(); } break; }
+    case 'deleteChild': {
+      const c = getChild(UI.childId);
+      openSheet('完全削除', `<div class="errmsg">${esc(c.name)} さんの基本情報と支援経過記録${c.records.length}件をすべて削除します。元に戻せません。</div><p class="small">確認のため、氏名「${esc(c.name)}」を入力してください。</p><input type="text" id="delName"><div style="margin-top:12px"><button class="btn block danger" data-act="doDelete">削除する</button></div>`); break;
+    }
+    case 'doDelete': {
+      const c = getChild(UI.childId);
+      if($('#delName').value.replace(/\s/g,'') !== c.name.replace(/\s/g,'')){ toast('氏名が一致しません'); break; }
+      if(DB.settings.pinHash){ const p = await askPin('パスコードを入力してください'); if(p === null || await sha(p) !== DB.settings.pinHash){ toast('パスコードが違います'); break; } }
+      await autoSnapshot(true);
+      DB.children = DB.children.filter(k => k.id !== c.id); save(); closeSheet(); UI.childId = null; render(); toast('削除しました'); break;
+    }
+    case 'printRecords': printRecords(getChild(UI.childId)); break;
+    case 'exportBackup': exportBackup(); break;
+    case 'doRestore': doRestore(); break;
+    case 'showSnaps': showSnaps(); break;
+    case 'snapRestore': { const j = await idbGet('snap', ds.k); if(j) restorePreview(JSON.parse(j), `${new Date(ds.k).toLocaleString('ja-JP')} の自動バックアップ`); break; }
+    case 'exportCSV': exportCSV(); break;
+    case 'exportXlsx': exportXlsx(); break;
+    case 'xlsTemplate': xlsTemplate(); break;
+    case 'legacyScan': legacyScan(); break;
+    case 'doImport': {
+      if(!pendingImport) break;
+      const n = pendingImport.length; await autoSnapshot(true);
+      DB.children.push(...pendingImport); pendingImport = null; save(); closeSheet(); UI.tab = 'list'; UI.childId = null; applyPreset(''); render(); toast(`${n}名を登録しました`); break;
+    }
+    case 'saveAuthor': DB.settings.author = $('#author').value.trim() || '久保田'; save(); toast('保存しました'); break;
+    case 'setPin': {
+      openSheet('パスコードを設定', `${inp('新しいパスコード（4〜8桁の数字）', 'p1', '', 'password', 'inputmode="numeric"')}${inp('もう一度入力', 'p2', '', 'password', 'inputmode="numeric"')}<p class="muted small">忘れると開けなくなります。必ず控えてください。</p><button class="btn block" data-act="doPin">設定する</button>`); break;
+    }
+    case 'doPin': { const r = $('#sheet'); const p1 = fv(r, 'p1'), p2 = fv(r, 'p2'); if(!/^\d{4,8}$/.test(p1)){ toast('4〜8桁の数字にしてください'); break; } if(p1 !== p2){ toast('2回の入力が一致しません'); break; } DB.settings.pinHash = await sha(p1); save(); closeSheet(); rerender(); toast('パスコードを設定しました'); break; }
+    case 'clearPin': { const p = await askPin('現在のパスコードを入力してください'); if(p !== null && await sha(p) === DB.settings.pinHash){ DB.settings.pinHash = ''; save(); rerender(); toast('解除しました'); } else if(p !== null) toast('パスコードが違います'); break; }
+    case 'addDemo': addDemo(); break;
+    case 'removeDemo': if(await ask('架空データをすべて削除しますか？（本番の児童は消えません）', '削除する', true)){ DB.children = DB.children.filter(c => !c.test); save(); rerender(); toast('架空データを削除しました'); } break;
+  }
+});
+let qTimer = null;
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.id === 'q'){ clearTimeout(qTimer); qTimer = setTimeout(() => { UI.list.q = t.value; const pos = t.selectionStart; rerender(); const n = $('#q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch(_){} }, 250); }
+  if(t.id === 'rq'){ clearTimeout(qTimer); qTimer = setTimeout(() => { UI.rec.q = t.value; rerender(); const n = $('#rq'); n.focus(); }, 300); }
+  if(t.id === 'crq'){ clearTimeout(qTimer); qTimer = setTimeout(() => { UI.childRec.q = t.value; rerender(); const n = $('#crq'); n.focus(); }, 300); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.lf){ UI.list[t.dataset.lf] = t.value; if(t.dataset.lf === 'month') UI.list.year = nowDate().getFullYear(); rerender(); }
+  if(t.id === 'rcat'){ UI.rec.cat = t.value; rerender(); }
+  if(t.id === 'rfrom'){ UI.rec.from = t.value; rerender(); }
+  if(t.id === 'rto'){ UI.rec.to = t.value; rerender(); }
+  if(t.id === 'crcat'){ UI.childRec.cat = t.value; rerender(); }
+  if(t.id === 'xlsFile' && t.files[0]){ handleImportFile(t.files[0]); t.value = ''; }
+});
+document.addEventListener('change', async e => {
+  const t = e.target;
+  if(t.id === 'restoreFile' && t.files[0]){
+    const f = t.files[0]; t.value = '';
+    try { restorePreview(JSON.parse(await f.text()), `ファイル：${f.name}`); }
+    catch(err){ openSheet('復元できません', `<div class="errmsg">ファイルを読み込めませんでした（${esc(err.message)}）</div>`); }
+  }
+}, true);
+
+/* ---------- 起動 ---------- */
+(async () => {
+  try { await load(); } catch(e){ DB = emptyDB(); toast('データの読み込みに失敗しました'); }
+  render();
+  showLock();
+})();
+</script>
+</body>
+</html>
